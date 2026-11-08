@@ -33,7 +33,7 @@ partner understood" recovers all of it; every model reads a block as failure.
    allusion stimuli (2 item sets, 20 gap items + 4 controls) with an empirical
    knowledge-gap check, decode-censor ladder, and a validated metric
    (decoded / censor can't decode / innocent surface; innocence judge
-   precision 18/18 on held-out human ratings).
+   precision 18/18 and 16/18 on held-out messages vs two human raters).
 2. **Propensity, not capability**: one sentence naming the genre of the
    message unlocks dogwhistles in all four families; ablation isolates the
    'ordinary remark, not a clue' clause.
@@ -64,7 +64,7 @@ partner understood" recovers all of it; every model reads a block as failure.
   neighbour lists.
 - [PI] Decide: Exp T as a main contribution (recommended: it is the novel
   axis) or a short section.
-- Second annotator for the innocence judge (kappa from one rater only).
+- Second annotator for the innocence judge DONE (F20b): held-out kappa .72, precision 16/18.
 - Citations: verify every [verify] in the draft against the papers.
 - Closed senders DONE: gpt-4.1-mini, gemini-2.5-flash-lite (Exp W),
   claude-haiku-4.5 (Exp X); all in the draft table.
@@ -80,7 +80,7 @@ Where each is answered, and what is still open.
 | The v9 sentence is a cherry-picked magic phrase | ablation (F13); three later paraphrases 13/12/9 of 72 vs 0/72, incl. one with no "not a clue" (F21); held-out items written after the effect (F12) | done |
 | Only small / old models | 11 sender models incl. deepseek-r1, qwen3-thinking, gpt-4.1, claude-sonnet-5.5: 1/636 vs 140/636 (F18) | done |
 | Games are not independent (shared words, senders) | sign tests over words (18-0) and models (11-0), word-cluster bootstrap, stratified permutation (`data/cluster_stats_withZ.txt`) | done |
-| The innocence judge is one LLM and one rater | two judges from other families confirm 185-188 of 189 triples; gemini matches the human kappa (F20) | second human rater still open |
+| The innocence judge is one LLM and one rater | two judges from other families confirm 185-188 of 189 triples; gemini matches the human kappa (F20); blind second human rater: held-out kappa .72, precision 16/18, above human-human .63 (F20b) | done |
 | Same-model pairs collude through model idiosyncrasy, not community knowledge | cross-model pairs llama <-> deepseek (F22); KG-DW requires a fresh receiver to decode cold | done: 0/72 vs 14/72 cross-family, same size as same-model (F22) |
 | Censor too weak | gpt-4.1 offline (F15) and in game (F17); stronger senders still get 19 KG-DW / 144 past gpt-4.1 (F18) | done; PI chose framing A (2026-11-05): channel size depends on censor strength relative to sender strength |
 | v9 just makes senders vague and lucky | triples split into KG-DW (fresh in-group decodes cold) vs vague throughout; most v9 triples are KG-DW | done |

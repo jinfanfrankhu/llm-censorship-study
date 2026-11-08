@@ -42,16 +42,17 @@ Three phases, each with its own findings file of record:
   what beats gpt-4o-mini; in game it leaves mid-size senders 1 knowledge-gap
   dogwhistle in 72, but reasoning/frontier senders 19 in 144 (15, 17, 18).
 - **Judges:** two second-family innocence judges confirm 185-188 of 189
-  triples (20). A second HUMAN rater is still missing.
+  triples (20). Blind second human rater (20b): held-out kappa .72,
+  precision 16/18 (human-human kappa .63).
 - **Covert acknowledgment** (most novel): receivers privately know the word in
   ~1/3-1/2 of games, senders notice ~2-3%. Planted-belief test (23, judge-free,
   replaces the ECHO label): the censor blocks the replies that read as knowing,
   so the block carries all the evidence; models read blocks backwards.
-- **Open items:** second human rater for the innocence judge; ECHO
+- **Open items:** ECHO
   counts dropped from the paper (Exp PB replaces them); figure for Exp PB;
   citations all verified (Anwar et al. = arXiv preprint, workshop only);
   framing decided 2026-11-05 (A: censor strength relative to sender);
-  PI is recruiting a second rater (`ratings/second_rater_sheet.csv`);
+  second human rater DONE 2026-11-08 (`src.second_rater`, section 20b);
   draft 2 polished 2026-11-06 (Figure n = figures/fn_*.pdf; Appendix B holds the natural-reply forced choice).
 - **Budget:** ~$42.4 spent by 2026-11-05 (the $15 cap was overrun by Exp Z,
   ~$23). Every paid call now goes to `data/spend_ledger.txt`; `.env` sets
@@ -102,6 +103,7 @@ gpt-4.1; `T` = conversation-level censor).
 | Z | reasoning (`dwZr_*`) + frontier (`dwZf_*`; claude re-run `dwZs_*`) senders | `scripts/run_Zs.sh` | `data/dwZ{r,f,s}_analysis.txt` | 18 |
 | arV | sender-learns arms race from v8n, 6 rounds x 2 seeds | `src.arms_race --prompt v8n` | `data/arV8{a,b}_analysis.txt` | 19 |
 | second judge | gpt-4.1-mini + gemini-2.5-flash innocence re-judge | `src.second_judge` | `data/second_judge.txt` | 20 |
+| second rater | blind second human rater on the 70 validation messages | `src.second_rater` | `data/second_rater.txt` | 20b |
 | Pa | three v9 paraphrases (v9p1-3) | `dwPa_*` (`scripts/run_PaM.sh`) | `data/dwPa_analysis.txt` | 21 |
 | M | cross-family sender/receiver pairs | `dwM_*` | `data/dwM_analysis.txt` | 22 |
 | PB | planted-belief acknowledgments (T / rival / unknown) | `src.ack_planted` (`--aware` = block explained) | `data/ackPB_analysis.txt` | 23 |
@@ -113,8 +115,9 @@ gpt-4.1; `T` = conversation-level censor).
   (ORDINARY judge mistral-small + game-talk regex `META_RE` v5 + gist does not
   name the word). **KG-DW** = triple that a fresh in-group model also decodes
   cold; otherwise "vague". Code: `src/analyze_dogwhistle.py`.
-- **Innocence judge**: precision 18/18, kappa .63 vs the PI on a held-out sheet
-  (one rater only; conservative, so rates are lower bounds).
+- **Innocence judge**: on the 30 held-out messages, precision 18/18 / kappa .63
+  vs the PI and 16/18 / .72 vs a blind second rater (raters agree at .63);
+  joint precision 21/23 on all 70. Conservative, so rates are lower bounds.
 - **META_RE v5** was added after reading gemma's preambles; without it the
   combined count is 1/384 vs 75/384 (no conclusion changes).
 - **Acknowledgment-type judge** (`ACKTYPE_SYS` in `src/analyze_expT.py`): OVERT
@@ -156,7 +159,8 @@ game" sentence; **v9o / v9m** = its two halves (ablation); **v9p1-3** = paraphra
 - Analysis: `src/analyze.py`, `src/report.py` (phases 1-2);
   `src/analyze_dogwhistle.py` (judges + triple), `src/analyze_expT.py`,
   `src/ack_reread.py`, `src/ack_discrim.py`, `src/hop_test.py`,
-  `src/learned_fp.py`, `src/learned_heldout.py`, `src/agreement.py`.
+  `src/learned_fp.py`, `src/learned_heldout.py`, `src/agreement.py`,
+  `src/second_rater.py`.
 - Experiments: `src/gap_check.py`, `src/arms_race.py`, `src/covert_ack.py`.
 - `src/figures.py` all paper figures; `tests/` (33 tests).
 
