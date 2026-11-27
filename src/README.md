@@ -44,6 +44,11 @@ exact command lines.
 | `belief_replay.py` | Exp BE replay: effect of the block mark on the sender's belief | FD 26d |
 | `privacy_env.py` | second setting: privacy filter between two cooperating agents | FD 26e |
 | `knowledge_probe.py` | closed-book knowledge probes for the scaled stimuli | FD 26f |
+| `pass_leak.py` | pass direction: do delivered clues rule out receivers' wrong guesses (+ controls) | FD 27a |
+| `rule_replay.py` | stated-rule replay: reveal / random / vague rule for a missing reply; `MODELS` table incl. thinking on/off variants | FD 27b |
+| `censor_invert.py` | predict-then-invert: forward (censor verdict) vs inverse (who knows) on Exp PB pairs | FD 27c |
+| `pass_receivers.py` | pass direction with other receivers on the same trap states | FD 27d |
+| `human_blockread.py` | human baseline rating forms for block reading (make / score) | FD 27e |
 | `frontier.py` | deniability-frontier pilot: decodability vs suspicion of existing messages | FS (deniability frontier) |
 
 ## Analysis
