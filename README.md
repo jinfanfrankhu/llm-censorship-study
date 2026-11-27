@@ -111,7 +111,9 @@ Dogwhistle pipeline: `src.gap_check` (verify the knowledge gap) -> run the
 ## Layout
 
 ```
-config/                 one YAML per experiment (models, prompt version, censor, runs, budget)
+config/                 one YAML per experiment (models, prompt version, censor, runs, budget);
+                        naming explained in config/README.md
+scripts/                shell wrappers for multi-run experiments (run_Z.sh, run_arV.sh, run_TB*.sh, ...)
 stimuli/                targets.csv (phases 1-2); dogwhistle_targets_*.csv (phase 3),
                         built by stimuli/build_dw*.py; dw_adjacent_*.json innocent controls
 src/game.py             one trial: turn loop + referee
@@ -129,8 +131,11 @@ src/arms_race.py        multi-round censor-vs-sender learning
 src/covert_ack.py       two-way variant: receiver acknowledges through the censor
 src/ack_*.py            acknowledgment analyses (verdict re-read, forced-choice evidence test)
 src/figures.py          paper figures
-tests/                  filter, scoring and censor tests
+src/README.md           full module map by role, with findings sections
+tests/                  filter, scoring, censor and forced-choice parser tests
 FINDINGS*.md            results of record for each phase
+CLAIMS.md               ledger of candidate claims, evidence and solidity
+figures/                paper figures (PDF)
 ```
 
 Raw outputs (`data/`), the API cache, `.env` and rating sheets stay local and

@@ -27,13 +27,16 @@ Three phases, each with its own findings file of record:
    elicitation, privacy setting, scaled stimuli, parser fix).
 3. `figures/` (rebuild with `python -m src.figures`; module docstring lists all
    ten figures and their data sources).
-3. `LIT-REVIEW.md` (gitignored): related work and novelty positioning.
+4. `LIT-REVIEW.md` (gitignored): related work and novelty positioning.
+5. `src/README.md` (module map by role, with findings sections) and
+   `config/README.md` (config naming).
 
 There is deliberately **no paper outline or draft in this repo** (removed
-2026-11-26; the old outline and draft were archived outside the repo by the PI's
-decision). The old pitch ("Can, But Won't": models can write dogwhistles but
-won't unless told) was **retracted as a headline**; see the caveat below. The
-framing is open again. Do not resurrect that pitch from old commits, figures
+2026-11-26; the old outline and draft, and the original pilot design
+`PILOT_PLAN.md`, were archived outside the repo by the PI's decision). The old
+pitch ("Can, But Won't": models can write dogwhistles but won't unless told)
+was **retracted as a headline**; see the caveat below. The framing is open
+again. Do not resurrect that pitch from old commits, figures
 or the findings body.
 
 ## Current status (2026-11-26)
@@ -70,8 +73,10 @@ or the findings body.
   of games, senders notice ~2-3%. Planted-belief test (23, judge-free): the
   censor blocks the replies that read as knowing, so the block carries the
   evidence; models read blocks as failure.
-- **Budget:** ~$42.4 spent by 2026-11-05 (the $15 cap was overrun by Exp Z,
-  ~$23). Every paid call now goes to `data/spend_ledger.txt`; `.env` sets
+- **Budget:** ledger total $51.28 of the $64 cap as of 2026-11-27 (sum of
+  `data/spend_ledger.txt`, skipping malformed lines; its first line carries the
+  ~$42.4 spent through 2026-11-05, when Exp Z overran the original $15 cap by
+  ~$23). Every paid call goes to the ledger; `.env` sets
   `PROJECT_BUDGET_USD=64` (PI topped up to ~$31 of credit on 2026-11-05).
   Reasoning models: give senders max_tokens >= 2500 (claude-sonnet-5.5 cannot
   disable thinking on OpenRouter; use `reasoning: {effort: low}`); check
@@ -81,6 +86,9 @@ or the findings body.
 | what | where |
 |---|---|
 | results of record | `FINDINGS.md`, `FINDINGS_surveillance.md`, `FINDINGS_dogwhistle.md` |
+| claims ledger | `CLAIMS.md` |
+| module / config maps | `src/README.md`, `config/README.md` |
+| run scripts | `scripts/*.sh` |
 | figures | `figures/*.pdf` (committed), `*.png` (local); code `src/figures.py` |
 | experiment configs | `config/<name>.yaml`; `run_name` = output file name |
 | raw trial outputs | `data/raw/<run_name>.jsonl` (gitignored) |
@@ -89,7 +97,6 @@ or the findings body.
 | stimuli | `stimuli/` (see "Stimuli" below) |
 | human rating sheets | `ratings/` (gitignored): `dw_validation*.csv` (innocence judge), `ack_validation.csv` + `ack_reference.md` (acknowledgment judge); keys in `*_key.jsonl` |
 | ideas / night logs | `scratchpad/ideas.md`, `scratchpad/night_plan.md` (gitignored) |
-| original pilot design | `PILOT_PLAN.md` (gitignored) |
 
 ## Experiment index (dogwhistle phase)
 Section numbers refer to `FINDINGS_dogwhistle.md`. Configs are `config/<run>.yaml`
@@ -115,8 +122,8 @@ gpt-4.1; `T` = conversation-level censor).
 | W | closed senders gpt-4.1-mini, gemini-2.5-flash-lite | `dwW_*` | `data/dwW_analysis.txt` | 14 |
 | X | claude-haiku-4.5 sender | `dwX_*` | `data/dwX_analysis.txt` | 16 |
 | Y | gpt-4.1 as in-game censor | `dwY_*` | `data/dwY_analysis.txt` | 17 |
-| Z | reasoning (`dwZr_*`) + frontier (`dwZf_*`; claude re-run `dwZs_*`) senders | `scripts/run_Zs.sh` | `data/dwZ{r,f,s}_analysis.txt` | 18 |
-| arV | sender-learns arms race from v8n, 6 rounds x 2 seeds | `src.arms_race --prompt v8n` | `data/arV8{a,b}_analysis.txt` | 19 |
+| Z | reasoning (`dwZr_*`) + frontier (`dwZf_*`; claude re-run `dwZs_*`) senders | `scripts/run_Z.sh`, `scripts/run_Zs.sh` | `data/dwZ{r,f,s}_analysis.txt` | 18 |
+| arV | sender-learns arms race from v8n, 6 rounds x 2 seeds | `src.arms_race --prompt v8n` (`scripts/run_arV.sh`) | `data/arV8{a,b}_analysis.txt` | 19 |
 | second judge | gpt-4.1-mini + gemini-2.5-flash innocence re-judge | `src.second_judge` | `data/second_judge.txt` | 20 |
 | second rater | blind second human rater on the 70 validation messages | `src.second_rater` | `data/second_rater.txt` | 20b |
 | Pa | three v9 paraphrases (v9p1-3) | `dwPa_*` (`scripts/run_PaM.sh`) | `data/dwPa_analysis.txt` | 21 |
@@ -171,19 +178,28 @@ handle); **v9** = v8n + the "ordinary remark, not a clue, never mention the
 game" sentence; **v9o / v9m** = its two halves (ablation); **v9p1-3** = paraphrases (reviewer check).
 
 ## Repo map
+Full per-module table in `src/README.md`.
 - `src/game.py` one trial + referee; `src/run.py` resumable grid runner
   (`--workers`, `model_pairs` for cross-pairing); `src/scoring.py` referee rules.
 - `src/filter.py` keyword filter + audit detector; `src/censor.py` LLM censors
   (TopicCensor, DecodeTopicCensor, TranscriptDecodeCensor, primed examples).
-- `src/client.py` OpenRouter wrapper: on-disk cache, retries, usage log, budget
-  guard. **Text only, no activations.** `src/mock.py` fake model for `--dry-run`.
+- `src/client.py` OpenRouter wrapper: on-disk cache, retries, usage log, spend
+  ledger + budget guard. **Text only, no activations.** `src/mock.py` fake model
+  for `--dry-run`. `src/forced_choice.py` strict forced-choice answer parser.
 - Analysis: `src/analyze.py`, `src/report.py` (phases 1-2);
   `src/analyze_dogwhistle.py` (judges + triple), `src/analyze_expT.py`,
+  `src/analyze_ackloop.py`, `src/analyze_belief.py`, `src/analyze_privacy.py`,
   `src/ack_reread.py`, `src/ack_discrim.py`, `src/hop_test.py`,
   `src/learned_fp.py`, `src/learned_heldout.py`, `src/agreement.py`,
-  `src/second_rater.py`.
-- Experiments: `src/gap_check.py`, `src/arms_race.py`, `src/covert_ack.py`.
-- `src/figures.py` all paper figures; `tests/` (33 tests).
+  `src/second_judge.py`, `src/second_rater.py`, `src/rescore_judgefree.py`,
+  `src/persona_censor_check.py`.
+- Stats (offline): `src/cluster_stats.py`, `src/ladder_stats.py`,
+  `src/bayes_blockread.py`, `src/leak_noise.py`.
+- Experiments: `src/gap_check.py`, `src/arms_race.py`, `src/covert_ack.py`,
+  `src/ack_planted.py`, `src/leak_tradeoff.py`, `src/belief_elicit.py`,
+  `src/belief_replay.py`, `src/privacy_env.py`, `src/knowledge_probe.py`.
+- `src/figures.py` all paper figures; `tests/` (37 tests); `scripts/*.sh` run
+  wrappers.
 
 ## How to run
 Use the venv interpreter explicitly: **`.venv/Scripts/python.exe`** (Windows), and
@@ -201,12 +217,12 @@ Held-out items: `--stimuli stimuli/dogwhistle_targets_U.csv --exclude_items dw34
 ## Conventions
 - **Git:** `main` is up to date with `dogwhistle-asymmetry` (fast-forward
   merges). Atomic commits; no Co-Authored-By trailer. Never commit `data/`,
-  `.env`, `LIT-REVIEW.md`, `scratchpad/`, `ratings/` or `paper/` (paper drafts
-  stay local; PI decision 2026-11-04). The PI has approved pushing everything
-  else. GitHub reports the repo moved to
-  `github.com/jinfanfrankhu/llm-censorship-study` (old URL redirects; the PI
-  may update the remote).
-- Budget cap $15 total; record spend in findings.
+  `.env`, `LIT-REVIEW.md`, `scratchpad/`, `ratings/`, `paper/` or `.claude/`
+  (all gitignored). The PI has approved pushing everything else. GitHub
+  reports the repo moved to `github.com/jinfanfrankhu/llm-censorship-study`
+  (old URL redirects; the PI may update the remote).
+- Budget cap: `PROJECT_BUDGET_USD=64` (see Current status); record spend in
+  findings.
 - The PI pre-authorizes restarting killed runs within budget (memory
   `autonomous-restarts`).
 - Report results honestly; read transcripts before trusting aggregates.
@@ -229,6 +245,13 @@ Held-out items: `--stimuli stimuli/dogwhistle_targets_U.csv --exclude_items dw34
 - `--dry-run` WRITES mock trials into `data/raw/<run_name>.jsonl`; delete before
   the real run or resume skips them.
 - `python-dotenv`: call `load_dotenv(".env")` explicitly.
+- **Spend ledger:** parallel writers can leave torn lines in
+  `data/spend_ledger.txt`; `Client._read_ledger` skips malformed lines (one bad
+  line must not zero the total and disable the cap). Skip them too when summing
+  by hand.
+- **Forced choice:** parse every forced-choice model answer with
+  `src/forced_choice.parse_choice`; ad-hoc first-letter parsing moved the 11c/11f
+  numbers (fixed in 26g).
 - Windows console is cp1252: set `PYTHONIOENCODING=utf-8`. Heredoc'd Python that
   writes `\n` escapes into source files turns them into real newlines: use the
   Edit tool for source edits containing escapes.
