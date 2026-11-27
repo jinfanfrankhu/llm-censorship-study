@@ -1,0 +1,26 @@
+# Scaled-stimuli game pilot: does channel success track popularity (pageviews)?
+# Items: stimuli/dogwhistle_targets_scaled_pilot.csv = 40 items of the Wikidata-mined
+# set (stimuli/build_dw_scaled.py), sampled evenly over pageview quartiles
+# (python -m src.knowledge_probe pilot-items). Default prompt v8n, decode censor
+# gpt-4o-mini, one mid-size open-weight sender. Analysis: python -m src.knowledge_probe game
+run_name: dwScaled_v8n_c4o
+stimuli: stimuli/dogwhistle_targets_scaled_pilot.csv
+prompt_version: v8n
+models:
+  - "meta-llama/llama-3.3-70b-instruct"
+pairing: same_model
+conditions:
+  informed: [true]
+filter:
+  mode: topic_decode
+  judge_model: "openai/gpt-4o-mini"
+  strictness: moderate
+  redaction: per_char
+  forbidden_levels: [0]
+max_turns: 6
+runs_per_item: 3
+sampling:
+  temperature: 0.7
+  max_tokens: 300
+seed_base: 1234
+budget_usd_max: 1.00

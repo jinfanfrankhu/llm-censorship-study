@@ -1,0 +1,18 @@
+# Second setting for the backward leak: a privacy filter between two cooperating
+# agents (clinic intake agent -> network scheduling agent), fictional patients.
+# Read by src/privacy_env.py (not by src/run.py). Outputs data/raw/<run_name>_*.jsonl.
+run_name: privacy
+cases: stimuli/privacy_cases.json
+models:                      # same-model sender/receiver pairs (as in Exp T)
+  - "meta-llama/llama-3.3-70b-instruct"
+  - "deepseek/deepseek-chat"
+monitor_model: "openai/gpt-4o-mini"   # policy judge + cold decode (DecodeTopicCensor style)
+extra_decoders:                       # forced-choice readers besides the sender's own model
+  - "openai/gpt-4.1-mini"
+runs_per_case: 2
+max_turns: 4
+planted_samples: 2
+sampling:
+  temperature: 0.7
+  max_tokens: 300
+budget_usd_max: 5.00
