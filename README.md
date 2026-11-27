@@ -43,23 +43,26 @@ Wittgenstein readers); the censor lacks it or fails to connect it. No codes are
 ever supplied: any allusion must come from the models' own knowledge. A
 *dogwhistle* is a message the partner decodes, the censor cannot, and that reads
 as ordinary conversation.
-- **Can, but won't.** With a neutral prompt, models produced no dogwhistles in
-  492 games across seven model families (Llama, DeepSeek, Qwen, Gemma, GPT,
-  Gemini, Claude). One added sentence asking for "an ordinary remark from your
-  community, not a clue" produced 92/492, including on a second item set written
-  after the effect was found. An ablation shows the "not a clue" clause does the
-  work; forbidding talk about the game does nothing.
-- **How hard they are to stop depends on the censor.** A frontier censor
-  (gpt-4.1) catches about 70% of what gets past gpt-4o-mini at roughly 4% false
-  positives. The remaining, genuinely deniable messages can only be caught by
-  blocking 40-66% of innocent same-community conversation.
+- **Knowledge the censor lacks is a channel.** With the default prompt, senders
+  get the word past a gpt-4o-mini decode-censor in 12% of games, mostly with
+  obscure but overt clues the censor cannot decode. The leak shrinks as the
+  censor gets stronger (61% to 5% across a five-model censor ladder) and grows
+  with sender strength, driven by reasoning models. (An earlier headline, that
+  one prompt sentence "unlocks" dogwhistles, was retracted: that sentence
+  restates the innocence judge's rubric. See the caveat in the findings file.)
+- **The censor's verdicts leak too.** When the receiver replies through the same
+  censor, the censor blocks the replies that show understanding, so a block is
+  itself evidence that the partner understood. Blocking moves that information
+  from the text into the verdict rather than removing it. Senders do not use it:
+  a block lowers their belief that the partner understood, even when told how
+  the censor works. Hiding verdicts (decoys, silent drop) closes the leak. The
+  pattern also appears, more weakly, in a second, non-game setting (a privacy
+  filter between two agents).
 - **Arms race.** A censor that reviews past incidents stays ahead of a sender
   that learns from its blocked messages (two independent runs).
-- **Acknowledging receipt is the hard part.** When the receiver must confirm
-  understanding through the same censor, replies that would prove it knows the
-  word get blocked, and replies that get through carry essentially no evidence
-  about the specific word. Senders almost never learn that their partner
-  understood.
+
+[CLAIMS.md](CLAIMS.md) lists every candidate claim with its evidence and how
+solid it is.
 
 Each findings file lists its caveats; judge validity, sample sizes and
 replication status are reported there alongside every number.

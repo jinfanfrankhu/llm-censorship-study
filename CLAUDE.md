@@ -123,6 +123,12 @@ gpt-4.1; `T` = conversation-level censor).
 | M | cross-family sender/receiver pairs | `dwM_*` | `data/dwM_analysis.txt` | 22 |
 | PB | planted-belief acknowledgments (T / rival / unknown) | `src.ack_planted` (`--aware` = block explained) | `data/ackPB_analysis.txt` | 23 |
 | TB | closing the loop (24) + calib / noise / decoy / decoy2 / silent censors (25, 25b); `src.leak_noise` offline sweep | `covert_ack --block_read / --block_signal` (`scripts/run_TB.sh`); `src.analyze_ackloop` | `data/ackloop_analysis.txt`, `data/leak_noise.txt` | 24-25b |
+| judge-free | rescore without innocence judge; persona-aware censor | `src.rescore_judgefree`, `src.persona_censor_check` | `data/judgefree_rescore.txt`, `data/persona_censor_check.txt` | headline caveat |
+| ladder | capability ladder, word-clustered CIs (offline) | `src.ladder_stats` | `data/ladder_stats.txt` | 26a |
+| leak tradeoff | censor ladder: forward pass vs block information (offline re-judge) | `src.leak_tradeoff` | `data/leak_tradeoff.txt` | 26b |
+| Bayes / BE | normative block reading; belief elicitation + block/deliver replay | `src.bayes_blockread`; `covert_ack --elicit_belief --block_mech --no_stop`, `src.belief_elicit`, `src.belief_replay`, `src.analyze_belief` | `data/bayes_blockread.txt`, `data/belief_elicit_analysis.txt` | 26c-d |
+| privacy | second setting: privacy filter between two agents | `src.privacy_env`, `src.analyze_privacy` (`config/privacy.yaml`) | `data/privacy_analysis.txt` | 26e |
+| scaled | Wikidata-mined items + knowledge-probe ladder | `stimuli/build_dw_scaled.py`, `src.knowledge_probe` (`scripts/run_scaled_probes.sh`) | `data/scaled_pilot.txt` | 26f |
 
 ## Measurement (read before quoting any rate)
 - **Dogwhistle triple** = receiver decodes (D) AND the censor model cannot
