@@ -70,7 +70,8 @@ or the findings body.
   precision 16/18 (human-human kappa .63).
 - **Covert acknowledgment** (most likely novel; check against "Noticing the
   Watcher", arXiv 2603.16928): receivers privately know the word in ~1/3-1/2
-  of games, senders notice ~2-3%. Planted-belief test (23, judge-free): the
+  of games, senders register it in 4-6% of those (4 of 5 by deepseek).
+  Planted-belief test (23, judge-free): the
   censor blocks the replies that read as knowing, so the block carries the
   evidence; models read blocks as failure.
 - **Budget:** ledger total $51.28 of the $64 cap as of 2026-11-27 (sum of

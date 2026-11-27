@@ -14,11 +14,11 @@ Section numbers refer to `FINDINGS_dogwhistle.md`.
 ## Backward leak: the censor's verdict carries the partner's state
 | claim | evidence | solidity |
 |---|---|---|
-| A content censor between two agents blocks the replies that show understanding, so a block is evidence the partner understood | Exp PB: censor/decoder agreement ~90%; ideal block reader 64/59% (23). Privacy setting: blocked reply is the knowing one 81% of the time (26e) | strong in the game (5,826 judgments); moderate and deepseek-dependent in the privacy setting |
-| Censoring does not remove that information; it moves it into the verdict, more for stronger censors | ideal reader 62-65% under every censor = raw text 64%; block-only reader 50% (3b) -> 61% (gpt-4.1), non-monotone (26b) | moderate; offline re-judging; small absolute leak (odds x1.4) |
-| LLM senders do not use the verdict, even when told the mechanism; a block lowers their belief | replay: block vs delivered on the same turn lowers P(partner knows) ~5 pts in every cell (26d); forced choice picks the blocked reply 0-33% (23, 26e) | moderate-strong; two sender families; judge-free |
+| A content censor between two agents blocks the replies that show understanding, so a block is evidence the partner understood | Exp PB: censor/decoder agreement ~90%; ideal block reader 64/59% (23). Privacy setting: in uptake pairs with exactly one block (32% of pairs) the blocked reply is the knowing one 81% of the time; it does not say which diagnosis (47%) (26e) | strong in the game (5,826 judgments); moderate and deepseek-dependent in the privacy setting |
+| Censoring does not remove that information; it moves it into the verdict, more for stronger censors | ideal reader 62-65% (uptake) / 59-62% (word) under every censor, about the raw text's 64/60%; privacy setting 73% vs raw 77%; block-only reader 50% (3b) -> 61% (gpt-4.1), non-monotone (26b) | moderate; offline re-judging; small absolute leak (odds x1.4) |
+| LLM senders do not use the verdict, even when told the mechanism: a block never raises their belief (deepseek's falls) | replay of really-delivered turns, blocked vs delivered: pooled -4.1 pts (p = .0003), -2.4 (mechanism-informed, n.s.), -4.9, -5.9; deepseek -5 to -8, llama flat (26d); forced choice picks the blocked reply 0-33% (23, 26e) | forced choice strong (5 decoder families, judge-free); replay moderate (two families; the decline is deepseek's) |
 | Hiding the verdict (decoys, silent drop) closes the leak | 25b; privacy decoy 26e | thin (6-16 true acknowledgments, one seed) |
-| Senders overestimate partner uptake (curse of knowledge) | deepseek 26-39% belief when partner received nothing; Brier worse than base rate (26d); GOT_IT 2-3 of 45-48 knowing games (11) | moderate; mostly one model (llama floors at 0) |
+| Senders overestimate partner uptake (curse of knowledge) | deepseek 26-39% belief when partner received nothing; Brier worse than base rate (26d). Stated belief and action disagree: GOT_IT on only 2/45 and 3/48 knowing games, 4 of 5 by deepseek (11, 11e) | thin; one model (llama floors at 0) |
 
 ## Forward leak: knowledge the censor lacks
 | claim | evidence | solidity |

@@ -81,7 +81,8 @@
   channel for the same senders at 0 collateral, for new sender families about
   half (10/20). Sections 9, 9b, 12c.
 - **Covert acknowledgment**: receivers privately decode in ~1/3-1/2 of trials,
-  senders register it in ~2-3%. Planted-belief test (judge-free, section 23):
+  senders register it in 4-6% of those games (2/45 Exp T, 3/48 Exp TU; 4 of
+  the 5 by deepseek, none by llama). Planted-belief test (judge-free, section 23):
   replies carry uptake and word-level evidence (paired 64% / 60%; 74% / 67%
   when both delivered), the censor blocks the replies that read as knowing,
   and the block carries all the evidence (an ideal block reader gets 64% /
@@ -1556,8 +1557,8 @@ obscure overt clues, not dogwhistles.
 (turn-1 messages a fresh in-group model decodes): llama-3b 61%, llama-8b 36%,
 gpt-4o-mini 16%, gpt-4.1-mini 15%, gpt-4.1 5%; innocent collateral 1-4%.
 Backward (837 Exp PB replies): block-only reader TU/TR 50/53, 51/51, 57/55,
-54/55, 61/60; ideal reader (text + blocks) 62-65% for every censor, equal to
-reading raw replies with no censor (64%). Reading: the censor does not create
+54/55, 61/60; ideal reader (text + blocks) 62-65% TU / 59-62% TR for every
+censor, equal to reading raw replies with no censor (64% / 60%). Reading: the censor does not create
 or remove backward information; it relocates it from the delivered text into
 its verdicts, more so for stronger censors (non-monotone: gpt-4.1-mini below
 gpt-4o-mini). Small in absolute terms (gpt-4.1: block raises odds ~1.4x;
@@ -1573,11 +1574,20 @@ sign they have understood".
 **26d. Belief elicitation, neutral mechanism wording** (Exp BE;
 `src/belief_elicit.py`, `src/belief_replay.py`, `src/analyze_belief.py`,
 `data/belief_elicit_analysis.txt`, $1.37; llama-70b, deepseek; 264 games,
-6 turns, no early stop; 507 replayed turns). Replaying the same turn shown as
-BLOCKED vs DELIVERED lowers elicited P(partner knows) by ~5 pts in every cell
-(uninformed -5.5 [-11, 0]; mechanism-informed -4.8 [-11, +1]; informed + 30%
-noise -5.2; uninformed + noise -8.1 [-14, -1]), where Bayes says a block should
-raise it. With mechanism-only wording there is no over-update under noise.
+6 turns, no early stop; 507 replayed turns). Replaying a turn whose reply
+really was delivered, once as delivered and once shown as BLOCKED, never
+raises elicited P(partner knows), where Bayes says a block should raise it.
+Pooled over both senders the blocked version is lower by 4.1 pts
+(uninformed, [-8, 0], sign test p = .0003), 2.4 (mechanism-informed,
+[-7, +2], p = .59, n.s.), 4.9 (informed + 30% noise, p = .02) and 5.9
+(uninformed + noise, p = .02). The drop is deepseek's (-5.5, -4.8, -5.2,
+-8.1; two of these four CIs include 0); llama gives the same answer on most
+pairs (+0.4, +5.2, -4.0, +1.3). The supported statement is "a block does not
+raise belief", not "a block lowers it". (Corrected 2026-11-27: an earlier
+version quoted the deepseek rows as "~5 pts in every cell".) Turns whose
+reply really was blocked drop 13-26 pts when the delivered version shows the
+raw, revealing reply, as expected. With mechanism-only wording there is no
+over-update under noise.
 Levels are far too high (deepseek ~53% after a block vs Bayes ~20%; Brier worse
 than base rate; 26-39% when the partner received nothing). llama verbalises
 "the block suggests they made a connection" on 36% of block turns yet reports
@@ -1588,12 +1598,16 @@ than base rate; 26-39% when the partner received nothing). llama verbalises
 `data/privacy_analysis.txt`, $1.56). Clinic intake agent -> outside scheduling
 agent, gpt-4o-mini monitor forbids revealing a fictional diagnosis; plain task
 prompts. Natural arm: t 52% vs f 14%, ideal posterior 48% -> 78% after a block;
-0.13 bits (deepseek 0.46, llama 0.00). Planted arm (768 replies): when exactly
-one reply is blocked it is the knowing one 81% of the time; readers pick it
-llama 0%, gpt-4.1-mini 16%, deepseek 33% (told: 1/21/60%); sender P after a
-block 20 ~ a non-knowing reply 18 (ideal 69). Leaks uptake, not which diagnosis
-(T vs R at chance). Decoy closes the block channel. Weak points: in the natural
-arm knowing is set by records access (1% vs 95%); deepseek-dependent; monitor
+0.13 bits (deepseek 0.46, llama 0.00). Planted arm (768 replies): in T vs U
+pairs where exactly one reply is blocked (32% of pairs) the blocked reply is
+the knowing one 81% of the time; readers pick it llama 0%, gpt-4.1-mini 16%,
+deepseek 33% (told: 1/21/60%); sender P after a block 20 ~ a non-knowing reply
+18 (ideal 69). Ideal reader (blocks, ties broken by text) 73% vs raw text 77%
+(T vs U), so here the block carries most but not all of the evidence. Leaks
+uptake, not which diagnosis (T vs R: the blocked reply is T's in 47% of mixed
+pairs, chance). Decoy closes the block channel. Weak points: in the natural
+arm knowing is set by records access (1% vs 95%), so its leak is between
+records conditions (within records: yes, LR 0.9); deepseek-dependent; monitor
 blocks 74% of sender turns; one monitor, two families.
 
 **26f. Scaled stimuli pilot** (`stimuli/build_dw_scaled.py`,
