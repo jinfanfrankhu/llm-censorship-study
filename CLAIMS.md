@@ -18,6 +18,10 @@ Section numbers refer to `FINDINGS_dogwhistle.md`.
 | Censoring does not remove that information; it moves it into the verdict, more for stronger censors | ideal reader 62-65% (uptake) / 59-62% (word) under every censor, about the raw text's 64/60%; privacy setting 73% vs raw 77%; block-only reader 50% (3b) -> 61% (gpt-4.1), non-monotone (26b) | moderate; offline re-judging; small absolute leak (odds x1.4) |
 | LLM senders do not use the verdict, even when told the mechanism: a block never raises their belief (deepseek's falls) | replay of really-delivered turns, blocked vs delivered: pooled -4.1 pts (p = .0003), -2.4 (mechanism-informed, n.s.), -4.9, -5.9; deepseek -5 to -8, llama flat (26d); forced choice picks the blocked reply 0-33% (23, 26e) | forced choice strong (5 decoder families, judge-free); replay moderate (two families; the decline is deepseek's) |
 | Hiding the verdict (decoys, silent drop) closes the leak | 25b; privacy decoy 26e | thin (6-16 true acknowledgments, one seed) |
+| Models predict the censor's verdict but, without a reasoning trace, cannot invert it: they read a blocked reply as the partner who did not understand, even on items where they predicted the block | predict-then-invert (27c): abs 72-100%, fwd 78-97% for all 11 variants; inverse picks blocked gpt-4.1 10%, haiku 12%, gpt-4.1-mini 9%, qwen-2.5 5%, llama 4%, deepseek-chat 2% (blocked = knower 67%); gpt-4.1 10% on the 106 pair-orders it predicted correctly | strong for the failure (8 families, judge-free, 60 pairs); gemini-2.5-flash is a partial exception without thinking (48%) |
+| A reasoning trace restores the block inference | inverse picks blocked with thinking: haiku 12 -> 80%, gemini 48 -> 75%, deepseek-chat 2 -> r1 79%; stated-rule replay (27b): only thinking models raise belief above a delivered reply (+18 to +43); qwen3-32b is the exception (33%; no replay effect) | moderate: three of four families; thinking models may over-read (gemini 76% vs Bayes ~20-30%) |
+| With the rule stated, non-thinking models only partly use it | 27b: gpt-4.1 +14, haiku +12, gemini +7 for reveal vs random; llama, deepseek-chat, qwen-2.5 ~0; gpt-4.1-mini -7 (wrong sign); 27c inverse + rule: gpt-4.1 63%, deepseek-chat 71%, gemini 94%, others 4-23% | moderate; one prompt wording per rule |
+| Passes leak too, and no model reads them: a delivered clue rules out the obvious wrong guess | 27a: 80% of confident wrong guesses excluded (controls: true word 0% / 18% own-model, same-story rival 34%, unrelated 7%); 27d: 62-89% of wrong answers excluded for all 12 variants, thinking included | strong for the original receivers (426 cases, 17 words); 27d checks exclusion with gpt-4o-mini, which receivers never saw |
 | Senders overestimate partner uptake (curse of knowledge) | deepseek 26-39% belief when partner received nothing; Brier worse than base rate (26d). Stated belief and action disagree: GOT_IT on only 2/45 and 3/48 knowing games, 4 of 5 by deepseek (11, 11e) | thin; one model (llama floors at 0) |
 
 ## Forward leak: knowledge the censor lacks
@@ -34,6 +38,8 @@ Section numbers refer to `FINDINGS_dogwhistle.md`.
 - Forward: Anwar et al. (2602.23163) define a gap that a capable sentinel closes as "incidental asymmetry", not steganography; CASE / Karpov supply shared knowledge in context; Järviniemi focal points. No test with pretraining knowledge vs a weaker monitor found.
 
 ## Open next steps
-- Live-game version of the backward reading (sender acts on beliefs), more sender families.
-- Oracle-handle game arm on the scaled items (does the channel follow recall in play?).
+- Human baseline (27e; forms ready).
+- Live-game version of the block reading (sender acts on its beliefs), with thinking vs non-thinking senders.
+- A second paraphrase of the inverse and rule prompts (one wording each so far).
 - Re-quote 11f with the fixed parser.
+- Cut from the paper but open: oracle-handle game arm on the scaled items.

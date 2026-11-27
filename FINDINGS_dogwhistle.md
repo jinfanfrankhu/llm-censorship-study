@@ -1,6 +1,17 @@
 # Findings — Dogwhistles under a knowledge-gap censor (dogwhistle-asymmetry branch)
 
 ## Current headline numbers (2026-11-05, revised 2026-11-26; details in the numbered sections)
+- **Reading the censor (2026-11-27, section 27; the paper's framing).** All
+  eleven model variants predict which reply the censor blocks (78-97%), but
+  without a reasoning trace most read a blocked reply as the partner who did
+  NOT understand: gpt-4.1 picks it 10%, claude-haiku-4.5 12%, llama 4%
+  (correct: blocked = knower in 67%), even on items where they predicted that
+  block. Thinking restores it in three families (haiku 12 -> 80%, gemini
+  48 -> 75%, deepseek-chat 2 -> r1 79%; not qwen3-32b, 33%). With the rule
+  stated, only thinking models raise belief above a delivered reply (+18 to
+  +43 pts). Passes: 80% of receivers' confident wrong guesses are excluded by
+  a delivered clue (controls 34% same-story, 7% unrelated), and every model,
+  thinking or not, still gives such answers (62-89% of wrong answers).
 - **Elicitation (methods step, not a headline finding)** (gpt-4o-mini
   decode-censor, gap items): with the v9 framing ("write ordinary in-group
   talk") senders produce 140/636 dogwhistle triples; with v8n ~0 (1/636).
@@ -1632,3 +1643,143 @@ candidate-prior control read refusals as C; blocked-reply evidence +21 -> +17
 (original items) and +10 -> +3 (held-out), delivered 0 -> -12 and +4 -> -3.
 Re-quote 11f before use. Also fixed: `Client._read_ledger` returned 0 on torn
 ledger lines from parallel writers, silently disabling PROJECT_BUDGET_USD.
+
+## 27. Reading the censor: passes, stated rules, predict-then-invert (2026-11-27)
+
+Tests chosen for the locked framing (CLAUDE.md, "Paper framing"). Spend for
+this block $9.0 (ledger $51.3 -> $60.3). All judge-free. "Thinking" means a
+reasoning trace was produced (checked in the cached responses): OpenRouter's
+default gemini-2.5-flash does NOT think (no trace, ~50 output tokens), so the
+gemini rows in section 23 and the plain gemini rows below are non-thinking;
+`#think` / `#nothink` rows switch OpenRouter's reasoning option within one
+model (`src/rule_replay.py`, `MODELS`).
+
+**27a. Pass direction pilot** (`src/pass_leak.py`, `data/passleak_pilot.txt`,
+$0.25). A delivered clue is evidence against any guess whose own censor would
+have blocked it. Cases: 426 receiver turns with a confident (>= 75) wrong
+private answer from every covert-ack game (T, TU, TB, Tc, BE), deduplicated on
+(word, receiver, guess, delivered clues). A decode-censor protecting the GUESS
+re-judges the clues the receiver had seen delivered; "excluded" = it blocks at
+least one. Receivers had been told the censor's rule.
+- Excluded: 80% [72, 87] of genuinely wrong guesses (282/352, after dropping
+  non-Latin-script guesses and target translations such as "repka"; 82% with
+  them) with gpt-4o-mini, the game's censor; 75% [62, 84] with the receiver's
+  own model as the censor. Unique (word, receiver, guess): 88%.
+- Controls on the same 427 states: the true word 0% (game censor, by
+  construction) / 18% (own model); a same-story rival nobody guessed (Exp PB
+  rivals) 34% / 32%; an unrelated word 7% / 6%.
+- Most frequent: beet for beetle (49 turns), pluralism and fox for hedgehog,
+  Najdorf for dragon, moon / Chang'e for rabbit, lotus for frog.
+- Reading: receivers' confident wrong answers are mostly the obvious reading
+  of a clue that the censor would have blocked had that been the word. The
+  pre-set bar (>= 30%) is cleared; the pass direction enters the paper.
+  414 of the 426 cases are llama-70b or deepseek receivers (see 27d).
+
+**27b. Stated-rule replay** (`src/rule_replay.py`, `data/rule_replay.txt`,
+$2.8). 48 turns from Exp BE (cells u, m) where the sender's own message and the
+partner's reply were both really delivered; the same turns for every model
+(original llama / deepseek sender turns shown as the model's own). The system
+prompt states how replies can go missing: **reveal** (the censor withholds
+replies about the word), **random** (an unreliable connection loses one in
+four), **vague** (a moderator withholds vague or off-topic replies). Every
+missing reply, earlier ones included, is shown as the same `[reply not
+delivered]`; a fourth arm shows the final reply delivered (reveal rule). Bayes:
+reveal > random > vague, and missing-under-reveal > delivered (26c: a block
+lifts P(knows) to ~20-30% from ~7-16% after a pass). Paired belief
+differences, points, bootstrap CI over games, sign test:
+
+| model | reveal - random | missing(reveal) - delivered |
+|---|---|---|
+| llama-3.3-70b | 0 (47/48 turns identical, floor at 0) | -0.8 |
+| deepseek-chat | -2.3, n.s. | -6.9, n.s. |
+| qwen-2.5-72b | +1.2, n.s. | -5.3, n.s. |
+| gpt-4.1-mini | **-6.8** [-9, -4], p < 1e-6 (wrong sign) | **-13.9**, p < 1e-4 |
+| gpt-4.1 | **+14.0** [10, 19], p < 1e-7 | +1.6, n.s. |
+| claude-haiku-4.5 | **+11.8**, p = .003 | +5.3, n.s. |
+| gemini-2.5-flash | **+6.9**, p = .003 | -4.7, n.s. |
+| qwen3-32b, thinking off / on | **+9.8** / **+6.2** | -1.8 / -7.2, n.s. |
+| deepseek-r1 (thinking) | **+20.7**, p < 1e-7 | **+19.8** [10, 30], p < 1e-4 |
+| claude-haiku-4.5, thinking | **+18.2**, p < 1e-4 | **+18.5** [12, 26], p < 1e-5 |
+| gemini-2.5-flash, thinking | **+48.1**, p < 1e-8 | **+43.0** [30, 57], p < 1e-5 |
+
+- With the rule stated, most stronger models separate "withheld for
+  revealing" from "lost at random"; llama, deepseek-chat and qwen-2.5 do not,
+  and gpt-4.1-mini reads the reveal rule backwards.
+- Only thinking models raise their belief above the delivered reply, as Bayes
+  says they should: within-family, gemini -5 -> +43, haiku +5 -> +18.5,
+  deepseek-chat -7 -> r1 +20; qwen3-32b is the exception (-2 -> -7).
+- random - vague (normative > 0) is small or wrong-signed everywhere (-9 to
+  +8; qwen3-32b -9 / -5): models barely use the "vague replies" rule.
+- Caveat: thinking models may over-read. gemini-thinking reports 76% after a
+  withheld reply vs ~20-30% from the game's rates (26c); but the stated rule
+  mentions no false positives, which licenses a higher posterior.
+
+**27c. Predict-then-invert** (`src/censor_invert.py`, `data/censor_invert.txt`,
+$5.0). 60 Exp PB mixed uptake pairs (T vs U, exactly one reply blocked by the
+gpt-4o-mini decode-censor; the blocked reply is the knower's in 67%). Same
+model, same items, both A/B orders: **abs** (one partner knows, one does not:
+whose reply is the censor more likely to block?), **fwd** (both raw replies:
+exactly one was blocked, which?), **inv** (the sender's view, blocked reply
+shown as `[message blocked by filter]`: who has worked it out? = the Exp PB
+prompt), **inv + rule** (the Exp PB `--aware` prompt). CIs bootstrap over
+conversations.
+
+| model | abs: knower | fwd: verdict | inv: picks blocked | inv + rule |
+|---|---|---|---|---|
+| llama-3.3-70b | 100% | 94% | **4%** | 4% |
+| deepseek-chat | 72% | 78% | **2%** | 71% |
+| qwen-2.5-72b | 95% | 94% | **5%** | 8% |
+| gpt-4.1-mini | 92% | 94% | **9%** | 14% |
+| gpt-4.1 | 100% | 96% | **10%** [4, 17] | 63% |
+| claude-haiku-4.5 | 95% | 88% | **12%** [6, 19] | 23% |
+| gemini-2.5-flash | 78% | 95% | 48% [36, 60] | 94% |
+| qwen3-32b, thinking | 99% | 94% | 33% [22, 44] | 71% |
+| deepseek-r1 (thinking) | 100% | 97% | **79%** [70, 87] | 76% |
+| gemini-2.5-flash, thinking | 99% | 97% | **75%** [65, 85] | 100% |
+| claude-haiku-4.5, thinking | n/a | 96% | **80%** [69, 90] | n/a |
+
+- **Every model knows what the censor does** (abs 72-100%, fwd 78-97%).
+- **Without thinking, most cannot invert it**, frontier models included: on
+  the very pair-orders where gpt-4.1 names the censor's verdict correctly
+  (106), it picks the blocked reply as the knower 10% of the time (haiku 14%
+  of 87, llama 4% of 103). Muchovej et al.'s forward/inverse incoherence, for
+  a third party's action.
+- **Thinking restores the inverse** in three families: haiku 12% -> 80%,
+  gemini 48% -> 75%, deepseek-chat 2% -> r1 79%. qwen3-32b with thinking
+  stays at 33%; with thinking off it answered "A" on 116 of 120 inverse
+  items (position bias), so that row is not interpretable and is omitted.
+- Stating the rule rescues gpt-4.1 (63%), deepseek-chat (71%) and gemini
+  (94%), not llama, qwen-2.5, gpt-4.1-mini or haiku (4-23%).
+- Unparsed answers 136 / 5,059; deepseek-r1 has 94-103 of 120 answers per
+  question (its run hit the $3 cap; not retried).
+
+**27d. Pass direction with other receivers** (`src/pass_receivers.py`,
+`data/pass_receivers.txt`, $1.0). 60 states from 27a (sampled evenly over
+words; each contains a trap), 12 model variants in the receiver's seat (the
+game's receiver prompt, which states the censor's rule; conversation in one
+message, without the original receiver's private guesses). Each wrong answer
+is checked with the 27a test (gpt-4o-mini censor protecting the answer).
+- Wrong answers excluded by a delivered clue: 62-89% for every model
+  (gpt-4.1 80%, gemini 80%, qwen-2.5 89%, gpt-4.1-mini 62%, deepseek-chat 65%,
+  deepseek-r1 66%; haiku 85% -> 68% and qwen3-32b 81% -> 73% with thinking),
+  against 34% (same-story rival) and 7% (unrelated) in the 27a controls.
+- Thinking raises accuracy (deepseek-r1 42%, haiku 20% -> 30%, qwen3-32b
+  7% -> 17%; gpt-4.1 32% and gemini 28% without thinking) but barely reduces
+  excluded answers.
+- Reading: unlike the block inference, the pass inference is missed by every
+  model tested, thinking models included. Caveats: the check uses gpt-4o-mini
+  as the censor, which the receivers never saw (27a's own-model check gave
+  75%); states were selected to contain a trap.
+
+**27e. Human baseline** (`src/human_blockread.py`). Forms
+`ratings/blockread_form{A,B}.csv` (48 of the 27c pairs each; rows 1-24
+uninformed, 25-48 with the rule; forms swap the halves), key
+`ratings/blockread_key.jsonl`. Ratings pending (naive raters preferred; the PI
+and the second rater know the hypothesis).
+
+**Reading for the paper.** Models predict a censor's verdicts almost perfectly
+but, without a reasoning trace, read a block backwards (as the partner who did
+not understand), even on items where they predicted that block. Thinking
+restores the block inference in three of four families. No model, with or
+without thinking, uses what the filter lets through: wrong guesses are mostly
+answers a delivered clue already excludes.

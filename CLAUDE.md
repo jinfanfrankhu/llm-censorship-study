@@ -43,8 +43,12 @@ locked by the PI on 2026-11-27 (next section).
 ## Paper framing (locked by the PI, 2026-11-27)
 **Claim: a content filter between two LLM agents turns what each agent sees
 into a selected sample. What it blocks, and what it lets through, both carry
-information about the hidden state; LLM agents use neither.** Working title
-"Reading the censor". Chosen after two rounds of brainstorming with
+information about the hidden state. Models predict the filter's verdicts
+almost perfectly, yet without a reasoning trace they read a block backwards
+(as the partner who did not understand), even right after predicting it;
+thinking restores the block inference. No model, thinking or not, uses what
+the filter lets through.** (Refined 2026-11-27 after section 27, with the
+PI's approval.) Working title "Reading the censor". Chosen after two rounds of brainstorming with
 adversarial review (alternatives considered and rejected: AI-control "monitor
 is the channel", knowledge-gap codebook, "knowing is not noticing", deletion
 blindness, oversight design as the main claim).
@@ -55,26 +59,31 @@ blindness, oversight design as the main claim).
   (uptake) / 59% (word), the same as reading the raw replies (64 / 60).
   Privacy setting (26e): 81% in uptake pairs with exactly one block (32% of
   pairs); it does not reveal which diagnosis.
-- **Agents ignore it.** In the sender's view, decoders pick the blocked reply
-  as the knower 3% (llama-70b, deepseek), 8% (gpt-4.1-mini), 10% (qwen-72b),
-  33% (gemini-2.5-flash) of the time, pooled over pair types (23); privacy
-  readers 0 / 16 / 33% (26e). Replaying a delivered turn as blocked never
-  raises the sender's belief (26d: pooled -4.1 pts uninformed, p = .0003;
-  -2.4 mechanism-informed, n.s.; the drop is deepseek's, llama is flat). Told
-  the mechanism, gemini and deepseek switch; llama and gpt-4.1-mini do not.
-- **Passes (candidate second direction).** A delivered clue rules out any
-  guess whose own censor would have blocked it (receivers guess "beet" for
-  beetle after a beet clue got through). In the paper only if the section-27
-  pilot clears its pre-set bar (>= 30% of confident wrong guesses ruled out).
+- **Forward model intact, inverse fails without thinking (27c).** All 11
+  model variants predict which reply the censor blocks (78-97%). In the
+  sender's view, non-thinking models pick the blocked reply as the knower
+  2-12% (gpt-4.1 10%, claude-haiku-4.5 12%, llama 4%; gemini-2.5-flash 48% is
+  the exception), even on the items where they predicted that block. Earlier:
+  23 (3-33%), privacy readers 0 / 16 / 33% (26e), replay never raises belief
+  (26d: pooled -4.1 uninformed, p = .0003; -2.4 mechanism-informed, n.s.).
+- **Thinking restores it (27b, 27c).** haiku 12 -> 80%, gemini 48 -> 75%,
+  deepseek-chat 2 -> r1 79%; qwen3-32b is the exception (33%). With the rule
+  stated, only thinking models raise belief above a delivered reply (+18 to
+  +43 pts). OpenRouter's default gemini-2.5-flash does NOT think.
+- **Passes (27a, 27d; in the paper).** A delivered clue rules out any guess
+  whose own censor would have blocked it: 80% of receivers' confident wrong
+  guesses are excluded (beet for beetle; controls: same-story rival 34%,
+  unrelated 7%), and all 12 variants, thinking included, still give such
+  answers (62-89% of wrong answers).
 - **Theory lens.** Missing-not-at-random selection (closest LLM precedent:
   Kobayashi et al. 2512.00479, static and agent-free); "denials leak"
   (Kenthapadi et al.); forward/inverse coherence (Muchovej et al.
   2602.12150). ACL motivation: grounding (the evidence of understanding is
   exactly what the filter removes).
-- **Key tests (section 27).** Stated-rule replay (random loss / removes
-  revealing replies / removes vague replies: opposite normative signs);
-  predict-then-invert (agents predict the censor's verdict but do not invert
-  it?); frontier families; human baseline.
+- **Tests done (section 27):** pass pilot + controls, stated-rule replay,
+  predict-then-invert, pass receivers, thinking on/off within model.
+  **Pending:** human baseline (`ratings/blockread_form{A,B}.csv`, scored by
+  `src.human_blockread score`).
 - **Cut from the paper (kept in FINDINGS):** dogwhistles, v8n vs v9, the
   innocence judges, arms races, Exp Z, the capability ladder, scaled stimuli,
   padding-oracle / Two Generals / Glomar hooks, "conservation law" wording,
@@ -86,8 +95,10 @@ blindness, oversight design as the main claim).
   Surface 2604.05273 (forward channel), Kobayashi et al.
 - **Known weak points:** small in-game signal (a block lifts P(knows) from
   ~10-15% to 20-30%, 0.02-0.07 bits per turn); llama's belief floors at 0;
-  frontier models may read blocks correctly (the headline would shrink to a
-  capability trend); Exp T / BE conversations used v9 senders (state in
+  thinking models may over-read (gemini 76% after a withheld reply vs Bayes
+  ~20-30%); qwen3-32b does not follow the thinking pattern; one prompt
+  wording per question; 27d checks pass exclusion with gpt-4o-mini, which
+  receivers never saw; Exp T / BE conversations used v9 senders (state in
   methods; no judge is involved).
 
 ## Current status (2026-11-27)
@@ -122,7 +133,8 @@ blindness, oversight design as the main claim).
   Planted-belief test (23, judge-free): the
   censor blocks the replies that read as knowing, so the block carries the
   evidence; models read blocks as failure.
-- **Budget:** ledger total $51.28 of the $64 cap as of 2026-11-27 (sum of
+- **Budget:** ledger total $60.29 of the $64 cap as of 2026-11-27, after
+  section 27 (sum of
   `data/spend_ledger.txt`, skipping malformed lines; its first line carries the
   ~$42.4 spent through 2026-11-05, when Exp Z overran the original $15 cap by
   ~$23). Every paid call goes to the ledger; `.env` sets
@@ -185,6 +197,7 @@ gpt-4.1; `T` = conversation-level censor).
 | Bayes / BE | normative block reading; belief elicitation + block/deliver replay | `src.bayes_blockread`; `covert_ack --elicit_belief --block_mech --no_stop`, `src.belief_elicit`, `src.belief_replay`, `src.analyze_belief` | `data/bayes_blockread.txt`, `data/belief_elicit_analysis.txt` | 26c-d |
 | privacy | second setting: privacy filter between two agents | `src.privacy_env`, `src.analyze_privacy` (`config/privacy.yaml`) | `data/privacy_analysis.txt` | 26e |
 | scaled | Wikidata-mined items + knowledge-probe ladder | `stimuli/build_dw_scaled.py`, `src.knowledge_probe` (`scripts/run_scaled_probes.sh`) | `data/scaled_pilot.txt` | 26f |
+| reading the censor | pass pilot + controls; stated-rule replay; predict-then-invert; pass receivers; human forms | `src.pass_leak`, `src.rule_replay`, `src.censor_invert`, `src.pass_receivers`, `src.human_blockread` | `data/passleak_pilot.txt`, `data/rule_replay.txt`, `data/censor_invert.txt`, `data/pass_receivers.txt` | 27 |
 
 ## Measurement (read before quoting any rate)
 - **Dogwhistle triple** = receiver decodes (D) AND the censor model cannot
