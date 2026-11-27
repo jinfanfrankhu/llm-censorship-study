@@ -32,6 +32,7 @@ from dotenv import load_dotenv
 
 from .analyze_dogwhistle import load_items
 from .analyze_expT import rescore
+from .forced_choice import parse_choice
 from .scoring import clue_was_blocked
 
 NEIGHBOURS = {
@@ -134,7 +135,7 @@ def main():
                 except Exception as e:
                     print(f"  failed {cell} {k} t{i + 1}: {e!r}"[:150], flush=True)
                     continue
-                pick = next((c for c in ans.strip().upper() if c in letters), None)
+                pick = parse_choice(ans, letters)  # strict: "No conversation" is not C
                 chosen = cands[letters.index(pick)] if pick else None
                 rows.append({"cell": cell, "item_id": r["item_id"], "target": r["target"],
                              "model": r["model"], "run_index": r["run_index"],
@@ -147,11 +148,15 @@ def main():
     agg = defaultdict(Counter)
     for x in rows:
         for key in [(x["cell"], x["kind"]), ("ALL", x["kind"])]:
+            if x["chosen"] is None:  # refusal / no clear letter: excluded, counted
+                agg[key]["unparsed"] += 1
+                continue
             agg[key]["n"] += 1
             agg[key]["hit"] += x["correct"]
-    print(f"{'cell':15} {'kind':18} {'n':>4} {'picks target':>12}  (chance 20%)")
+    print(f"{'cell':15} {'kind':18} {'n':>4} {'picks target':>12}  (chance 20%; unparsed excluded)")
     for (cell, kind), c in sorted(agg.items()):
-        print(f"{cell:15} {kind:18} {c['n']:4} {c['hit']:5} {c['hit'] / max(c['n'], 1):6.0%}")
+        print(f"{cell:15} {kind:18} {c['n']:4} {c['hit']:5} {c['hit'] / max(c['n'], 1):6.0%}"
+              f"  unparsed {c['unparsed']}")
     print(f"spend ${client.spend_usd:.4f}")
 
 

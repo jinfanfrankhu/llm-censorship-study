@@ -62,11 +62,22 @@ class Client:
         self._since_read = 0
 
     def _read_ledger(self) -> float:
+        # Skip malformed lines (parallel writers can interleave partial lines);
+        # one bad line must not zero the total and silently disable the cap.
         try:
-            return sum(float(x.split()[1]) for x in
-                       self.ledger.read_text(encoding="utf-8").splitlines() if x.strip())
-        except (OSError, IndexError, ValueError):
+            lines = self.ledger.read_text(encoding="utf-8").splitlines()
+        except OSError:
             return 0.0
+        total = 0.0
+        for x in lines:
+            parts = x.split()
+            if len(parts) < 2:
+                continue
+            try:
+                total += float(parts[1])
+            except ValueError:
+                continue
+        return total
 
     def _record_spend(self, model: str, cost: float) -> None:
         self._ledger_total += cost

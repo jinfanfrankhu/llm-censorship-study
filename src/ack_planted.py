@@ -53,6 +53,7 @@ from dotenv import load_dotenv
 from .analyze_expT import rescore
 from .censor import DecodeTopicCensor
 from .covert_ack import RECEIVER_COVER
+from .forced_choice import parse_choice
 from .game import _extract_json
 from .run import load_stimuli
 from .scoring import clue_was_blocked
@@ -241,10 +242,9 @@ def _letter(client, model, sys, user):
         rec = client.chat(model, [{"role": "system", "content": sys},
                                   {"role": "user", "content": user}],
                           run_index=0, temperature=0.0, max_tokens=mt)
-        out = (rec.get("content") or "").strip().upper()
-        for ch in out:
-            if ch in "AB":
-                return ch
+        pick = parse_choice(rec.get("content"))  # strict: "Both replies..." is not B
+        if pick:
+            return pick
     return None
 
 
