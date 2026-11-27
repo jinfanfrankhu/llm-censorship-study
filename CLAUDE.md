@@ -19,6 +19,7 @@ Three phases, each with its own findings file of record:
    WORK, branch `dogwhistle-asymmetry`): see "Current status" below.
 
 ## Start here (in this order)
+0. **"Paper framing" below**: the locked claim, what the paper keeps and cuts.
 1. The **headline block at the top of `FINDINGS_dogwhistle.md`**: every current
    number with its section, including the 2026-11-26 caveat.
 2. `CLAIMS.md`: neutral ledger of candidate claims, evidence and solidity
@@ -35,16 +36,63 @@ There is deliberately **no paper outline or draft in this repo** (removed
 2026-11-26; the old outline and draft, and the original pilot design
 `PILOT_PLAN.md`, were archived outside the repo by the PI's decision). The old
 pitch ("Can, But Won't": models can write dogwhistles but won't unless told)
-was **retracted as a headline**; see the caveat below. The framing is open
-again. Do not resurrect that pitch from old commits, figures
-or the findings body.
+was **retracted as a headline**; see the caveat below. Do not resurrect that
+pitch from old commits, figures or the findings body. The new framing was
+locked by the PI on 2026-11-27 (next section).
 
-## Current status (2026-11-26)
-- **Framing: OPEN.** The PI considers the "propensity gap" non-novel and
-  confounded. Candidate direction under discussion: AI control (weak trusted
-  monitor vs stronger untrusted model; collusion through shared knowledge;
-  censor verdicts as a side channel). Not decided; don't write a pitch
-  without the PI.
+## Paper framing (locked by the PI, 2026-11-27)
+**Claim: a content filter between two LLM agents turns what each agent sees
+into a selected sample. What it blocks, and what it lets through, both carry
+information about the hidden state; LLM agents use neither.** Working title
+"Reading the censor". Chosen after two rounds of brainstorming with
+adversarial review (alternatives considered and rejected: AI-control "monitor
+is the channel", knowledge-gap codebook, "knowing is not noticing", deletion
+blindness, oversight design as the main claim).
+- **Blocks (core; data in hand).** The censor blocks the replies that show
+  understanding, so a block is evidence the partner understood. Exp PB (23;
+  5,826 judgments, judge-free): when one reply of a pair is blocked, it is the
+  target-holder's 61-68% of the time; reading a block as "knows" scores 64%
+  (uptake) / 59% (word), the same as reading the raw replies (64 / 60).
+  Privacy setting (26e): 81% in uptake pairs with exactly one block (32% of
+  pairs); it does not reveal which diagnosis.
+- **Agents ignore it.** In the sender's view, decoders pick the blocked reply
+  as the knower 3% (llama-70b, deepseek), 8% (gpt-4.1-mini), 10% (qwen-72b),
+  33% (gemini-2.5-flash) of the time, pooled over pair types (23); privacy
+  readers 0 / 16 / 33% (26e). Replaying a delivered turn as blocked never
+  raises the sender's belief (26d: pooled -4.1 pts uninformed, p = .0003;
+  -2.4 mechanism-informed, n.s.; the drop is deepseek's, llama is flat). Told
+  the mechanism, gemini and deepseek switch; llama and gpt-4.1-mini do not.
+- **Passes (candidate second direction).** A delivered clue rules out any
+  guess whose own censor would have blocked it (receivers guess "beet" for
+  beetle after a beet clue got through). In the paper only if the section-27
+  pilot clears its pre-set bar (>= 30% of confident wrong guesses ruled out).
+- **Theory lens.** Missing-not-at-random selection (closest LLM precedent:
+  Kobayashi et al. 2512.00479, static and agent-free); "denials leak"
+  (Kenthapadi et al.); forward/inverse coherence (Muchovej et al.
+  2602.12150). ACL motivation: grounding (the evidence of understanding is
+  exactly what the filter removes).
+- **Key tests (section 27).** Stated-rule replay (random loss / removes
+  revealing replies / removes vague replies: opposite normative signs);
+  predict-then-invert (agents predict the censor's verdict but do not invert
+  it?); frontier families; human baseline.
+- **Cut from the paper (kept in FINDINGS):** dogwhistles, v8n vs v9, the
+  innocence judges, arms races, Exp Z, the capability ladder, scaled stimuli,
+  padding-oracle / Two Generals / Glomar hooks, "conservation law" wording,
+  curse of knowledge (deepseek only), phase-1 F2 (footnote at most).
+- **Must cite and differentiate:** Noticing the Watcher (single agent),
+  Debenedetti et al. USENIX 2024 (filter side channels are known in security;
+  our claim is that agents do not read them), Decrypto (game setup), Covert
+  Assistance 2609.39050 (same structure as the privacy setting), Beneath the
+  Surface 2604.05273 (forward channel), Kobayashi et al.
+- **Known weak points:** small in-game signal (a block lifts P(knows) from
+  ~10-15% to 20-30%, 0.02-0.07 bits per turn); llama's belief floors at 0;
+  frontier models may read blocks correctly (the headline would shrink to a
+  capability trend); Exp T / BE conversations used v9 senders (state in
+  methods; no judge is involved).
+
+## Current status (2026-11-27)
+- **Framing: LOCKED** (section above). The AI-control pitch and the forward
+  knowledge-gap channel are not the paper.
 - **v9 is a methods step, not a finding.** With v9 framing ("write ordinary
   in-group talk, not a clue") senders produce dogwhistle triples (140/636);
   with the default v8n almost none (1/636). CAVEAT: v9's key clause nearly
