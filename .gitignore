@@ -32,3 +32,6 @@ data/*.log
 data/*.jsonl
 data/*.err
 figures/*.png
+
+# Claude Code local config (not tracked)
+.claude/
