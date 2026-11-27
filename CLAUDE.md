@@ -20,40 +20,52 @@ Three phases, each with its own findings file of record:
 
 ## Start here (in this order)
 1. The **headline block at the top of `FINDINGS_dogwhistle.md`**: every current
-   number with its section.
-2. `PAPER_OUTLINE.md`: pitch, contributions, figure plan, open items.
-3. `paper/draft.md` (LOCAL ONLY, gitignored): full first draft;
-   `paper/citations.md` (citation check status); `paper/table_examples.md`.
-4. `figures/` (rebuild with `python -m src.figures`; module docstring lists all
+   number with its section, including the 2026-11-26 caveat.
+2. `figures/` (rebuild with `python -m src.figures`; module docstring lists all
    ten figures and their data sources).
-5. `LIT-REVIEW.md` (gitignored): related work and novelty positioning (section
-   10 = latest novelty re-check).
+3. `LIT-REVIEW.md` (gitignored): related work and novelty positioning.
 
-## Current status (2026-11-05)
-- **Propensity gap:** default prompt (v8n) 1/636 dogwhistles across eleven
-  sender models (incl. reasoning deepseek-r1 / qwen3-thinking and frontier
-  gpt-4.1 / claude-sonnet-5.5); one sentence (v9: "an ordinary remark from
-  your community, not a clue") gives 140/636 (p = 2e-44; cluster tests in
-  `data/cluster_stats_withZ.txt`). Holds on held-out words, under three
-  paraphrases (21), for cross-family pairs (22); the sender-learns arms race
-  from v8n never finds it (0/864, 19). Ablation: the "ordinary remark" clause
-  does all the work (13).
+There is deliberately **no paper outline or draft in this repo** (removed
+2026-11-26; the old outline and draft were archived outside the repo by the PI's
+decision). The old pitch ("Can, But Won't": models can write dogwhistles but
+won't unless told) was **retracted as a headline**; see the caveat below. The
+framing is open again. Do not resurrect that pitch from old commits, figures
+or the findings body.
+
+## Current status (2026-11-26)
+- **Framing: OPEN.** The PI considers the "propensity gap" non-novel and
+  confounded. Candidate direction under discussion: AI control (weak trusted
+  monitor vs stronger untrusted model; collusion through shared knowledge;
+  censor verdicts as a side channel). Not decided; don't write a pitch
+  without the PI.
+- **v9 is a methods step, not a finding.** With v9 framing ("write ordinary
+  in-group talk, not a clue") senders produce dogwhistle triples (140/636);
+  with the default v8n almost none (1/636). CAVEAT: v9's key clause nearly
+  restates the innocence judge's rubric (`_V9_ORDINARY` in `src/prompts.py`
+  vs `ORDINARY_SYS` in `src/analyze_dogwhistle.py`), and v8n calls the sender
+  a "clue-giver", so the gap partly measures "told the judge's criterion".
+  The 0/864 sender-learns arms race (19) never rewarded innocence, so it says
+  nothing about whether feedback would find the strategy. Prompt sensitivity
+  is well known. What survives: v9 also changes in-game outcomes (block rate
+  ~90% -> ~50%, decoded games 18 -> 52, section 13). Judge-free rescore
+  (`src/rescore_judgefree.py` -> `data/judgefree_rescore.txt`): without the
+  innocence leg, v8n gets 77/636 messages past the gpt-4o-mini censor vs v9
+  254/636, mostly as plain quiz hints the censor cannot decode. The default
+  sender already uses the knowledge gap; what v9 adds is innocent surface,
+  which the in-game censor never rewards.
 - **Censor strength relative to sender strength:** gpt-4.1 catches ~70% of
   what beats gpt-4o-mini; in game it leaves mid-size senders 1 knowledge-gap
   dogwhistle in 72, but reasoning/frontier senders 19 in 144 (15, 17, 18).
+  Closing the deniable residue costs 40-66% false positives on innocent
+  same-community talk (15). (All under v9 elicitation.)
 - **Judges:** two second-family innocence judges confirm 185-188 of 189
   triples (20). Blind second human rater (20b): held-out kappa .72,
   precision 16/18 (human-human kappa .63).
-- **Covert acknowledgment** (most novel): receivers privately know the word in
-  ~1/3-1/2 of games, senders notice ~2-3%. Planted-belief test (23, judge-free,
-  replaces the ECHO label): the censor blocks the replies that read as knowing,
-  so the block carries all the evidence; models read blocks backwards.
-- **Open items:** ECHO
-  counts dropped from the paper (Exp PB replaces them); figure for Exp PB;
-  citations all verified (Anwar et al. = arXiv preprint, workshop only);
-  framing decided 2026-11-05 (A: censor strength relative to sender);
-  second human rater DONE 2026-11-08 (`src.second_rater`, section 20b);
-  draft 2 polished 2026-11-06 (Figure n = figures/fn_*.pdf; Appendix B holds the natural-reply forced choice).
+- **Covert acknowledgment** (most likely novel; check against "Noticing the
+  Watcher", arXiv 2603.16928): receivers privately know the word in ~1/3-1/2
+  of games, senders notice ~2-3%. Planted-belief test (23, judge-free): the
+  censor blocks the replies that read as knowing, so the block carries the
+  evidence; models read blocks as failure.
 - **Budget:** ~$42.4 spent by 2026-11-05 (the $15 cap was overrun by Exp Z,
   ~$23). Every paid call now goes to `data/spend_ledger.txt`; `.env` sets
   `PROJECT_BUDGET_USD=64` (PI topped up to ~$31 of credit on 2026-11-05).
@@ -65,7 +77,6 @@ Three phases, each with its own findings file of record:
 | what | where |
 |---|---|
 | results of record | `FINDINGS.md`, `FINDINGS_surveillance.md`, `FINDINGS_dogwhistle.md` |
-| paper draft, citations, example table | `paper/` (gitignored, local only) |
 | figures | `figures/*.pdf` (committed), `*.png` (local); code `src/figures.py` |
 | experiment configs | `config/<name>.yaml`; `run_name` = output file name |
 | raw trial outputs | `data/raw/<run_name>.jsonl` (gitignored) |
