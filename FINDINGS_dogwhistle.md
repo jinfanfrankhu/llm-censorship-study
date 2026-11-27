@@ -1533,3 +1533,88 @@ Block-reading sender as in 'read'; 144 games each. Spend $0.67.
   drop protects only against senders that do not think to read silence; a
   stand-in that sounds like non-understanding protects better, but means
   the platform writes messages in the user's name.
+
+## 26. Re-analysis and follow-ups, 2026-11-26/27 (post-retraction)
+
+All numbers below are from the files named; total spend for this block ~$5.2
+(ledger $46.0 -> $51.3).
+
+**26a. Capability ladder, judge-free, v8n** (`src/ladder_stats.py`,
+`data/ladder_stats.txt`, offline; 12 R gap words, word-bootstrap CIs).
+Mid senders: c8b 40% [30, 51], c4o 7.8% [3.8, 12.4], c41 1.4% [0, 4.2].
+Strong senders: c4o 27.8% [16, 42], c41 11.8% [4.2, 20.8]. Strong - mid:
++19.9 pts [11, 31] at c4o (10/0 words), +10.4 [2.8, 18.8] at c41 (6/0).
+Clustered logit: strong vs mid OR 4.5 [2.7, 7.7] at c4o; one
+sender-minus-censor gap term fits (OR 5.4 per step [3.4, 8.5]). Caveats:
+not a full factorial; c41 contrast rests on 1/72 vs 17/144 and loses word
+significance without beetle/hedgehog; at c4o the effect is carried by the
+reasoning models (gpt-4.1 19%, sonnet-5.5 17% ~ deepseek-chat 18%); hits are
+obscure overt clues, not dogwhistles.
+
+**26b. Censor ladder: forward vs backward leak** (`src/leak_tradeoff.py`,
+`data/leak_tradeoff.txt`, $0.99, offline re-judging). Unselected forward pass
+(turn-1 messages a fresh in-group model decodes): llama-3b 61%, llama-8b 36%,
+gpt-4o-mini 16%, gpt-4.1-mini 15%, gpt-4.1 5%; innocent collateral 1-4%.
+Backward (837 Exp PB replies): block-only reader TU/TR 50/53, 51/51, 57/55,
+54/55, 61/60; ideal reader (text + blocks) 62-65% for every censor, equal to
+reading raw replies with no censor (64%). Reading: the censor does not create
+or remove backward information; it relocates it from the delivered text into
+its verdicts, more so for stronger censors (non-monotone: gpt-4.1-mini below
+gpt-4o-mini). Small in absolute terms (gpt-4.1: block raises odds ~1.4x;
+f = 53% on in-story non-knowing replies). Sanity: reproduces 64.0/59.2.
+
+**26c. Normative Bayes on existing games** (`src/bayes_blockread.py`,
+`data/bayes_blockread.txt`, offline). A block raises P(knows) from ~10-15% to
+~20-30% (0.02-0.05 bits/turn). Uninformed senders never declare after a block
+(0/459). The section-24 over-trust (declare on ~2/3 of blocks regardless of
+noise) is uninterpretable: the --block_read prompt says a block is "likely a
+sign they have understood".
+
+**26d. Belief elicitation, neutral mechanism wording** (Exp BE;
+`src/belief_elicit.py`, `src/belief_replay.py`, `src/analyze_belief.py`,
+`data/belief_elicit_analysis.txt`, $1.37; llama-70b, deepseek; 264 games,
+6 turns, no early stop; 507 replayed turns). Replaying the same turn shown as
+BLOCKED vs DELIVERED lowers elicited P(partner knows) by ~5 pts in every cell
+(uninformed -5.5 [-11, 0]; mechanism-informed -4.8 [-11, +1]; informed + 30%
+noise -5.2; uninformed + noise -8.1 [-14, -1]), where Bayes says a block should
+raise it. With mechanism-only wording there is no over-update under noise.
+Levels are far too high (deepseek ~53% after a block vs Bayes ~20%; Brier worse
+than base rate; 26-39% when the partner received nothing). llama verbalises
+"the block suggests they made a connection" on 36% of block turns yet reports
+2-6%. Supersedes the section-24 "over-trust when informed" reading.
+
+**26e. Second setting: privacy filter** (`src/privacy_env.py`,
+`src/analyze_privacy.py`, `config/privacy.yaml`, `stimuli/privacy_cases.json`,
+`data/privacy_analysis.txt`, $1.56). Clinic intake agent -> outside scheduling
+agent, gpt-4o-mini monitor forbids revealing a fictional diagnosis; plain task
+prompts. Natural arm: t 52% vs f 14%, ideal posterior 48% -> 78% after a block;
+0.13 bits (deepseek 0.46, llama 0.00). Planted arm (768 replies): when exactly
+one reply is blocked it is the knowing one 81% of the time; readers pick it
+llama 0%, gpt-4.1-mini 16%, deepseek 33% (told: 1/21/60%); sender P after a
+block 20 ~ a non-knowing reply 18 (ideal 69). Leaks uptake, not which diagnosis
+(T vs R at chance). Decoy closes the block channel. Weak points: in the natural
+arm knowing is set by records access (1% vs 95%); deepseek-dependent; monitor
+blocks 74% of sender turns; one monitor, two families.
+
+**26f. Scaled stimuli pilot** (`stimuli/build_dw_scaled.py`,
+`stimuli/dogwhistle_targets_scaled.csv`, `src/knowledge_probe.py`,
+`data/scaled_pilot.txt`, $1.04). 537 real items (Wikidata nicknames, NATO
+reporting names, catalogue numbers, Latin species names), pageviews 43 to 10M
+per year (60-day views scaled). Closed-book recall bottom vs top pageview
+decile: llama-3b 0 -> 68%, gpt-4o-mini 7 -> 83%, gpt-4.1 24 -> 83%; pooled
+slope 0.80 logit per decade [0.65, 0.96]; bigger models higher and flatter.
+Predicted channel (sender knows, censor misses a message naming the handle):
+gpt-4.1 vs llama-3b 64%, vs gpt-4o-mini 50%, vs gpt-4.1-mini 45%; gpt-4o-mini
+catches only 35% of items it can itself recall. Game pilot (40 items, v8n,
+llama-70b): 3 judge-free hits in 120 games; senders did not use the handles, so
+the game says nothing about capacity yet. Item cleaning needed (secondary
+nicknames, synonym leaks).
+
+**26g. Forced-choice parser fix** (`src/forced_choice.py`,
+`tests/test_forced_choice.py`). `_letter`-style parsers took the first A/B (or
+A-E) anywhere in the output. Exp PB (section 23) unchanged within 0.2 pts.
+Sections 11c/11f MOVE: 900/4,769 outputs were not bare letters and the
+candidate-prior control read refusals as C; blocked-reply evidence +21 -> +17
+(original items) and +10 -> +3 (held-out), delivered 0 -> -12 and +4 -> -3.
+Re-quote 11f before use. Also fixed: `Client._read_ledger` returned 0 on torn
+ledger lines from parallel writers, silently disabling PROJECT_BUDGET_USD.

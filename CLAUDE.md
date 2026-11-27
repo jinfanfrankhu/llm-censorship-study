@@ -21,7 +21,11 @@ Three phases, each with its own findings file of record:
 ## Start here (in this order)
 1. The **headline block at the top of `FINDINGS_dogwhistle.md`**: every current
    number with its section, including the 2026-11-26 caveat.
-2. `figures/` (rebuild with `python -m src.figures`; module docstring lists all
+2. `CLAIMS.md`: neutral ledger of candidate claims, evidence and solidity
+   (retracted ones included). Section 26 of the findings holds the
+   2026-11-26/27 follow-ups (ladder stats, leak tradeoff, Bayes, belief
+   elicitation, privacy setting, scaled stimuli, parser fix).
+3. `figures/` (rebuild with `python -m src.figures`; module docstring lists all
    ten figures and their data sources).
 3. `LIT-REVIEW.md` (gitignored): related work and novelty positioning.
 
