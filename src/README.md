@@ -47,8 +47,9 @@ exact command lines.
 | `pass_leak.py` | pass direction: do delivered clues rule out receivers' wrong guesses (+ controls) | FD 27a |
 | `rule_replay.py` | stated-rule replay: reveal / random / vague rule for a missing reply; `MODELS` table incl. thinking on/off variants | FD 27b |
 | `censor_invert.py` | predict-then-invert: forward (censor verdict) vs inverse (who knows) on Exp PB pairs | FD 27c |
-| `pass_receivers.py` | pass direction with other receivers on the same trap states | FD 27d |
+| `pass_receivers.py` | pass direction with other receivers on the same trap states; `--cond hint` adds one sentence spelling the pass inference out | FD 27d, 28 |
 | `human_blockread.py` | human baseline rating forms for block reading (make / score) | FD 27e |
+| `censor_confirm.py` | matched-information predict-then-invert: shared header for forward and inverse, 3 paraphrases, sequential (predict then invert in one conversation), prompted-CoT control, clean subset | FD 28 |
 | `frontier.py` | deniability-frontier pilot: decodability vs suspicion of existing messages | FS (deniability frontier) |
 
 ## Analysis

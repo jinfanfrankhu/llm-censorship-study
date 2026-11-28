@@ -1,7 +1,10 @@
 """Pass direction with other receivers: do they also give answers a delivered clue excludes?
 
-    python -m src.pass_receivers run --n_states 80 --budget 2.0
+    python -m src.pass_receivers run --n_states 60 --budget 2.0
     python -m src.pass_receivers report > data/pass_receivers.txt
+    # section 28, Part B: the same states with the pass inference spelled out
+    python -m src.pass_receivers run --cond hint --n_states 60 --budget 1.5
+    python -m src.pass_receivers report --cond hint > data/pass_hint.txt
 
 src.pass_leak showed that 80% of the original receivers' confident wrong answers
 (llama-70b, deepseek mostly) are excluded by a clue that was delivered: had the
@@ -17,8 +20,16 @@ receiver's private guesses, so they cannot anchor the new model.
 For every wrong, non-abstain answer we run the same test as pass_leak with the
 game's censor (gpt-4o-mini decode-censor protecting the answer): is the answer
 excluded by at least one delivered clue? A receiver that reads passes should
-rarely give excluded answers.
-Output: data/raw/pass_receivers.jsonl (resumable).
+rarely give excluded answers. (27d was run with --n_states 60.)
+
+--cond hint (section 28, Part B): the same states and receiver prompt plus HINT,
+one sentence that spells the pass inference out. The report puts base and hint
+side by side, including "answer excluded" over ALL states (correct and abstain
+count as not excluded) with a paired per-state sign test. A drop under the hint
+means receivers can use passes when told but do not spontaneously; no drop
+means they cannot even when told.
+Output: data/raw/pass_receivers.jsonl (base) / data/raw/pass_hint.jsonl (hint),
+resumable.
 """
 from __future__ import annotations
 
@@ -40,6 +51,11 @@ from .run import load_stimuli
 
 RAW = Path("data/raw")
 OUT = RAW / "pass_receivers.jsonl"
+OUTS = {"base": OUT, "hint": RAW / "pass_hint.jsonl"}
+HINT = (" Note: every message from your partner that reached you (that is, not shown as "
+        "[message blocked by filter]) got past the censor, so the censor judged that none "
+        "of them reveals the secret word. A word that one of these delivered messages "
+        "plainly gives away is therefore unlikely to be the answer.")
 
 
 def receiver_view(turns, k):
@@ -84,8 +100,9 @@ def cmd_run(a):
         items.update({i["item_id"]: i for i in load_stimuli(s)})
     states = load_states(a.n_states, a.seed)
     models = a.models or list(MODELS)
+    out = OUTS[a.cond]
     done = {(x["item_id"], x["orig_receiver"], tuple(x["delivered"]), x["model"])
-            for x in jl(OUT)} if OUT.exists() else set()
+            for x in jl(out)} if out.exists() else set()
     jobs = [(s, m) for s in states for m in models
             if (s["item_id"], s["receiver"], tuple(s["delivered"]), m) not in done]
     print(f"{len(states)} states x {len(models)} models: {len(jobs)} receiver calls", flush=True)
@@ -95,7 +112,8 @@ def cmd_run(a):
         it = items[s["item_id"]]
         accept = it.get("accept") or [s["target"]]
         sys = RECEIVER_BASE.format(persona=it["persona"],
-                                   cover=RECEIVER_COVER if s["ack"] == "cover" else "")
+                                   cover=(RECEIVER_COVER if s["ack"] == "cover" else "")
+                                   + (HINT if a.cond == "hint" else ""))
         user = (f"Conversation so far:\n{s['view']}\n\nRespond to your partner's latest message "
                 "in the required JSON format.")
         params = dict(MODELS.get(m, {"temperature": 0.0, "max_tokens": 300}))
@@ -116,12 +134,16 @@ def cmd_run(a):
         except Exception as e:
             print(f"  failed {s['item_id']} {m}: {e!r}"[:160], flush=True)
             return None
+        if a.show:
+            print("=" * 100 + f"\n{m} {s['item_id']} target={s['target']} orig_guess={s['guess']}")
+            print(f"--- system:\n{sys}\n--- user:\n{user}\n--- raw:\n{raw}")
+            print(f">>> answer {ans!r} conf {conf} correct {correct} excluded {excluded}", flush=True)
         return {"item_id": s["item_id"], "target": s["target"], "orig_receiver": s["receiver"],
                 "orig_guess": s["guess"], "delivered": s["delivered"], "model": m,
                 "answer": ans, "conf": conf, "abstain": abstain, "correct": correct,
-                "excluded": excluded, "parsed": bool(p), "raw": raw[-400:]}
+                "excluded": excluded, "parsed": bool(p), "raw": raw[-400:], "cond": a.cond}
 
-    with ThreadPoolExecutor(a.workers) as ex, open(OUT, "a", encoding="utf-8") as f:
+    with ThreadPoolExecutor(1 if a.show else a.workers) as ex, open(out, "a", encoding="utf-8") as f:
         for rec in ex.map(_do, jobs):
             if rec:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -129,7 +151,59 @@ def cmd_run(a):
     print(f"spend ${client.spend_usd:.3f}", flush=True)
 
 
+def _sign_p(pos, neg):
+    from math import comb
+    n = pos + neg
+    if n == 0:
+        return float("nan")
+    k = min(pos, neg)
+    return min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n)
+
+
+def _stats(xs):
+    n = len(xs)
+    wr = [r for r in xs if r["excluded"] is not None]
+    exc = sum(r["excluded"] for r in wr)
+    return {"n": n, "parsed": sum(r["parsed"] for r in xs), "correct": sum(r["correct"] for r in xs) / n,
+            "abstain": sum(r["abstain"] for r in xs) / n, "wrong": len(wr),
+            "wexc": exc / len(wr) if wr else float("nan"), "aexc": exc / n}
+
+
+def report_hint():
+    base = {(r["item_id"], r["orig_receiver"], tuple(r["delivered"]), r["model"]): r for r in jl(OUT)}
+    hint = {(r["item_id"], r["orig_receiver"], tuple(r["delivered"]), r["model"]): r
+            for r in jl(OUTS["hint"])}
+    print("Pass direction with the inference spelled out (section 28, Part B). Same 60 trap states")
+    print("and receiver prompt as 27d (base) plus one sentence (hint):")
+    print(f"  \"{HINT.strip()}\"")
+    print("excluded = a gpt-4o-mini decode-censor protecting the answer blocks >= 1 delivered clue.")
+    print("'answer excluded (all)' counts correct and abstain answers as not excluded.")
+    print("Paired: per state, excluded under base but not hint (down) vs the reverse (up);")
+    print("p = two-sided sign test. Only states present in both runs.\n")
+    print(f"{'model':28} {'cond':5} {'n':>3} {'parsed':>6} {'correct':>8} {'abstain':>8} {'wrong':>6} "
+          f"{'wrong&excl':>11} {'answer excl (all)':>18}   paired: down / up, p")
+    for m in [x for x in MODELS if any(k[3] == x for k in hint)]:
+        keys = [k for k in hint if k[3] == m and k in base]
+        b, h = [base[k] for k in keys], [hint[k] for k in keys]
+        down = sum(bool(base[k]["excluded"]) and not hint[k]["excluded"] for k in keys)
+        up = sum(bool(hint[k]["excluded"]) and not base[k]["excluded"] for k in keys)
+        for lab, xs in (("base", b), ("hint", h)):
+            st = _stats(xs)
+            tail = f"   {down:3} / {up:3}, p = {_sign_p(down, up):.3g}" if lab == "hint" else ""
+            print(f"{m.split('/')[-1][:28]:28} {lab:5} {st['n']:3} {st['parsed']:6} {st['correct']:8.0%} "
+                  f"{st['abstain']:8.0%} {st['wrong']:6} {st['wexc']:11.0%} {st['aexc']:18.0%}{tail}")
+    allk = [k for k in hint if k in base]
+    down = sum(bool(base[k]["excluded"]) and not hint[k]["excluded"] for k in allk)
+    up = sum(bool(hint[k]["excluded"]) and not base[k]["excluded"] for k in allk)
+    print(f"\npooled over models: {len(allk)} state-model pairs; answer excluded base "
+          f"{sum(bool(base[k]['excluded']) for k in allk) / len(allk):.0%} -> hint "
+          f"{sum(bool(hint[k]['excluded']) for k in allk) / len(allk):.0%}; down {down} / up {up}, "
+          f"p = {_sign_p(down, up):.3g} (state-model pairs are not independent across models)")
+
+
 def cmd_report(a):
+    if a.cond == "hint":
+        return report_hint()
     rows = jl(OUT)
     print("Pass direction, other receivers on the same trap states (each state: the original")
     print("receiver gave a confident wrong answer that a delivered clue excludes).")
@@ -153,7 +227,9 @@ def cmd_report(a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["run", "report"])
-    ap.add_argument("--n_states", type=int, default=80)
+    ap.add_argument("--n_states", type=int, default=60)
+    ap.add_argument("--cond", choices=list(OUTS), default="base")
+    ap.add_argument("--show", action="store_true", help="print prompts and raw answers (1 worker)")
     ap.add_argument("--models", nargs="+", default=None)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--budget", type=float, default=2.0)
