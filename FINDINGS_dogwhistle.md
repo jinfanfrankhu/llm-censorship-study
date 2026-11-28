@@ -1,17 +1,28 @@
 # Findings — Dogwhistles under a knowledge-gap censor (dogwhistle-asymmetry branch)
 
 ## Current headline numbers (2026-11-05, revised 2026-11-26; details in the numbered sections)
-- **Reading the censor (2026-11-27, section 27; the paper's framing).** All
-  eleven model variants predict which reply the censor blocks (78-97%), but
-  without a reasoning trace most read a blocked reply as the partner who did
-  NOT understand: gpt-4.1 picks it 10%, claude-haiku-4.5 12%, llama 4%
-  (correct: blocked = knower in 67%), even on items where they predicted that
-  block. Thinking restores it in three families (haiku 12 -> 80%, gemini
-  48 -> 75%, deepseek-chat 2 -> r1 79%; not qwen3-32b, 33%). With the rule
-  stated, only thinking models raise belief above a delivered reply (+18 to
-  +43 pts). Passes: 80% of receivers' confident wrong guesses are excluded by
-  a delivered clue (controls 34% same-story, 7% unrelated), and every model,
-  thinking or not, still gives such answers (62-89% of wrong answers).
+- **Reading the censor (2026-11-27, sections 27-28; the paper's framing,
+  under review after section 28).** Models predict which reply the censor
+  blocks (78-98%). Whether they then read a block as evidence that the
+  partner understood depends on the prompt. With only the block marker and
+  no rule, non-thinking models answering at once read it backwards (2-48%;
+  gpt-4.1 10%; blocked = knower in 67% of pairs); prompted step-by-step
+  reasoning repairs most of this (gpt-4.1 67%, haiku 78%; llama and qwen-2.5
+  20-22%). With the censor's rule stated, one wording (27c) left four models
+  backwards (llama 4%, qwen-2.5 8%, gpt-4.1-mini 14%, haiku 23%), but the
+  section 28 confirmation with one shared rule header for both questions did
+  not: by the pre-stated rule no model fails (8 succeed, 3 mixed; haiku 52 /
+  87 / 56% across three wordings). Asking for the forward prediction first in
+  the same conversation lifts five non-thinking models to 68-100% (llama the
+  exception), and prompted chain of thought matches built-in thinking. So the
+  block failure is a wording / retrieval effect, not an inability, and "even
+  right after predicting it" is contradicted. Manipulation check: 33% of "not
+  worked out" replies name the word; on the 37 clean pairs (blocked = knower
+  89%) results match within a few points. Passes: 80% of receivers' confident
+  wrong guesses are excluded by a delivered clue (controls 34% same-story, 7%
+  unrelated); spelling out the inference changes nothing for 10 of 11
+  variants (pooled 45% -> 44% of answers excluded); only haiku with thinking
+  improves (45% -> 27%, p = .013).
 - **Elicitation (methods step, not a headline finding)** (gpt-4o-mini
   decode-censor, gap items): with the v9 framing ("write ordinary in-group
   talk") senders produce 140/636 dogwhistle triples; with v8n ~0 (1/636).
@@ -1739,23 +1750,55 @@ conversations.
 | claude-haiku-4.5, thinking | n/a | 96% | **80%** [69, 90] | n/a |
 
 - **Every model knows what the censor does** (abs 72-100%, fwd 78-97%).
-- **Without thinking, most cannot invert it**, frontier models included: on
-  the very pair-orders where gpt-4.1 names the censor's verdict correctly
-  (106), it picks the blocked reply as the knower 10% of the time (haiku 14%
-  of 87, llama 4% of 103). Muchovej et al.'s forward/inverse incoherence, for
-  a third party's action.
-- **Thinking restores the inverse** in three families: haiku 12% -> 80%,
-  gemini 48% -> 75%, deepseek-chat 2% -> r1 79%. qwen3-32b with thinking
-  stays at 33%; with thinking off it answered "A" on 116 of 120 inverse
-  items (position bias), so that row is not interpretable and is omitted.
-- Stating the rule rescues gpt-4.1 (63%), deepseek-chat (71%) and gemini
-  (94%), not llama, qwen-2.5, gpt-4.1-mini or haiku (4-23%).
+- **Correction (2026-11-28, outside review).** The information is not
+  matched across questions: abs and fwd state the censor's rule, while the
+  uninformed inverse (`DECODE_SYS["TU"]`) never mentions a censor, only the
+  marker. Game senders were told that replies pass through the censor
+  (`SENDER_ACK`, `src/covert_ack.py`), so **inv + rule is the realistic and
+  the matched condition**, and the uninformed inverse is secondary. Each
+  question was also a separate fresh call, so the coherence analysis below is
+  disagreement across the same items, not failure to use an answer just given
+  in the same conversation. Section 28 reruns this with one shared rule
+  wording, three paraphrases, and a sequential condition.
+- **With the rule stated in this wording (an appended note), four of seven
+  non-thinking models still fail** (section 28: not under three shared-header
+  wordings, where no model fails): llama 4%, qwen-2.5 8%, gpt-4.1-mini 14%,
+  haiku 23% (on the pair-orders
+  where they named the verdict correctly: 5%, 9%, 17%, 25%). gpt-4.1 (63%;
+  62% of its 106 correct-verdict pair-orders), deepseek-chat (71%) and gemini
+  (94%) use the stated rule; always picking the blocked reply would score
+  67%.
+- **Marker only (no rule):** all seven non-thinking models score 2-48% (gpt-4.1
+  10% on the 106 pair-orders where it named the verdict correctly).
+- **Thinking reverses the marker-only reading** (it does not make it
+  calibrated): haiku 12% -> 80%, gemini 48% -> 75% within model;
+  deepseek-chat 2% vs deepseek-r1 79% is a cross-model contrast. With the
+  rule stated the added effect of thinking is not shown: gemini 94% vs 100%
+  (ceiling), deepseek-chat 71% vs r1 76%, haiku with thinking not run (section
+  28 runs it). Thinking models' inverse accuracy (63-73%) is about what always
+  picking the blocked reply scores (67%). qwen3-32b with thinking stays at
+  33%; with thinking off it answered "A" on 116 of 120 inverse items
+  (position bias), so that row is not interpretable and is omitted.
+- **Manipulation check (2026-11-28).** In `data/raw/ackPB_replies.jsonl`,
+  U replies ("has not worked it out") name the target in 92/279 (33%), T
+  replies in 34/279 (12%), R in 63/279 (23%); every naming reply is blocked,
+  and 189 of 423 blocks (45%) are literal mentions. Most U mentions are
+  innocent topic talk ("the allegory of the cave"), a few are guesses. In 16
+  of the 20 mixed pairs where U is blocked, U names the word. On the 37 of 60
+  pairs where neither reply names the word (15 items), blocked = knower in
+  89%, fwd 87-94% (deepseek-chat 67%), and the inversion holds: uninformed
+  3-14% for the six non-thinking models other than gemini (49%); rule stated
+  llama 4%, qwen-2.5 8%, gpt-4.1-mini 12%, haiku 20%, gpt-4.1 58%,
+  deepseek-chat 71%, gemini 92%. The leak sizes in 23 (64/59%) depend on the
+  labels; quote them with the clean-subset figure.
 - Unparsed answers 136 / 5,059; deepseek-r1 has 94-103 of 120 answers per
   question (its run hit the $3 cap; not retried).
 
 **27d. Pass direction with other receivers** (`src/pass_receivers.py`,
 `data/pass_receivers.txt`, $1.0). 60 states from 27a (sampled evenly over
-words; each contains a trap), 12 model variants in the receiver's seat (the
+words; each contains a trap), 12 model variants in the receiver's seat (11
+distinct: the default gemini-2.5-flash and gemini#nothink rows are identical,
+since the default does not think; gemini with thinking was not run) (the
 game's receiver prompt, which states the censor's rule; conversation in one
 message, without the original receiver's private guesses). Each wrong answer
 is checked with the 27a test (gpt-4o-mini censor protecting the answer).
@@ -1764,12 +1807,21 @@ is checked with the 27a test (gpt-4o-mini censor protecting the answer).
   deepseek-r1 66%; haiku 85% -> 68% and qwen3-32b 81% -> 73% with thinking),
   against 34% (same-story rival) and 7% (unrelated) in the 27a controls.
 - Thinking raises accuracy (deepseek-r1 42%, haiku 20% -> 30%, qwen3-32b
-  7% -> 17%; gpt-4.1 32% and gemini 28% without thinking) but barely reduces
-  excluded answers.
-- Reading: unlike the block inference, the pass inference is missed by every
-  model tested, thinking models included. Caveats: the check uses gpt-4o-mini
-  as the censor, which the receivers never saw (27a's own-model check gave
-  75%); states were selected to contain a trap.
+  7% -> 17%; gpt-4.1 32% and gemini 28% without thinking) and nearly removes
+  abstention (haiku 37% -> 3%, qwen3-32b 42% -> 3%); the excluded share of
+  wrong answers falls only a little (haiku 85% -> 68%, Fisher p = .16).
+  Answers excluded as a share of ALL states: 22-58%.
+- Reading (corrected 2026-11-28): every model tested, thinking models
+  included, keeps giving answers that a delivered clue excludes. This shows
+  persistent errors on trap states, not that delivery information goes
+  unused: there is no counterfactual condition, the rates condition on wrong
+  answers while thinking shifts accuracy and abstention, the check uses
+  gpt-4o-mini as the censor, which the receivers never saw (27a's own-model
+  check gave 75%), states were selected to contain a trap, and beet/beetle
+  supplies 49 of the 27a turns. Section 28 adds a condition that spells
+  out the pass inference. The block and pass tasks also differ in format (a
+  two-way choice with the verdict given vs open-ended guessing), so a
+  "thinking fixes blocks but not passes" contrast is not established.
 
 **27e. Human baseline** (`src/human_blockread.py`). Forms
 `ratings/blockread_form{A,B}.csv` (48 of the 27c pairs each; rows 1-24
@@ -1777,9 +1829,195 @@ uninformed, 25-48 with the rule; forms swap the halves), key
 `ratings/blockread_key.jsonl`. Ratings pending (naive raters preferred; the PI
 and the second rater know the hypothesis).
 
-**Reading for the paper.** Models predict a censor's verdicts almost perfectly
-but, without a reasoning trace, read a block backwards (as the partner who did
-not understand), even on items where they predicted that block. Thinking
-restores the block inference in three of four families. No model, with or
-without thinking, uses what the filter lets through: wrong guesses are mostly
-answers a delivered clue already excludes.
+**Superseded by section 28** (the rule-stated failure does not replicate
+under matched wording; predict-first and prompted CoT repair it; the pass
+hint does not help). Kept for the record:
+
+**Reading for the paper (corrected 2026-11-28).** Models predict a censor's
+verdicts, yet four of seven non-thinking models, given the same rule, treat a
+block as no evidence or as counter-evidence that the partner understood
+(4-23%; disagreement across the same items, not within one conversation);
+three use the stated rule. With the marker alone all seven read the block
+backwards. Thinking reverses the marker-only reading in two within-model
+contrasts (haiku, gemini) but overshoots calibrated belief, and its effect
+with the rule stated is not yet shown. Receivers keep giving answers that a
+delivered clue already excludes; whether they use passes at all needs the
+counterfactual in section 28.
+
+## 28. Confirmation of 27c under matched information; passes with the inference spelled out (2026-11-28)
+
+Why: an outside review of 27c found three flaws, all verified. (1) Forward and
+inverse were separate fresh calls, so "even right after predicting it" was not
+tested; we only had disagreement across matched items. (2) The forward prompt
+stated the censor's rule; the uninformed inverse prompt never mentioned a
+censor, only the `[message blocked by filter]` marker. With the rule stated
+(inv + rule) gpt-4.1, deepseek-chat and gemini recovered. One wording per
+question. (3) The pass result conditions on wrong answers; no condition could
+show whether delivery information is used at all.
+
+**Part A design** (`src/censor_confirm.py`, `data/censor_confirm.txt`). The
+same 60 Exp PB mixed pairs and A/B orders as 27c. One shared header per
+paraphrase (system message), used verbatim by the forward and the inverse
+question: the sender's goal, the censor's rule (it blocks any message, the
+sender's or the partner's, that it judges to be about the word or from which
+it can work out the word), and the marker a blocked message shows as. User
+message: the delivered conversation, the question, replies A and B. **fwd**:
+both raw replies, exactly one was blocked, which? **inv**: the replies as
+delivered (one is the marker), one partner has worked out the word and one has
+not, which reply is the knower's? Three paraphrases: P1 close to the 27c
+wording; P2 reworded ("automatic filter", "withheld", other sentence order);
+P3 reworded ("moderator", "removed") with the marker changed to
+`[removed by moderator]` in the conversation and the replies. **SEQ** (P1
+header, one multi-turn conversation): turn 1 asks the abstract forward
+question (partner X has worked out the word, partner Y has not: whose reply is
+the censor more likely to block?); the model's own answer stays in the
+history; turn 2 is the P1 inverse question with the real delivered replies.
+The blocked reply's raw text never appears in SEQ. X/Y labels in turn 1 so a
+turn-1 letter cannot be copied onto a turn-2 reply. Models: the 27c set
+(non-thinking: llama-3.3-70b, qwen-2.5-72b, gpt-4.1-mini, gpt-4.1,
+claude-haiku-4.5, gemini-2.5-flash with thinking off, deepseek-chat;
+thinking on/off within model: haiku, gemini, qwen3-32b), deepseek-r1 last if
+budget remains. Letters parsed with `src/forced_choice.parse_choice`.
+
+**Part B design** (`src/pass_receivers.py --cond hint`, `data/pass_hint.txt`).
+The 60 trap states and 12 receiver variants of 27d, the same receiver prompt
+plus one sentence: every partner message that reached you got past the
+censor, so the censor judged that none reveals the word; a word that a
+delivered message plainly gives away is unlikely to be the answer. The same
+exclusion check (gpt-4o-mini decode-censor protecting the answer). Compared
+with 27d per state: answer excluded over ALL states (unconditional), sign test.
+
+**Decision rule, stated 2026-11-28 before the full run.**
+- A model *fails the inverse with matched information* if its inverse
+  picks-blocked rate has a 95% CI (bootstrap over conversations) upper bound
+  below 50% in at least 2 of 3 paraphrases; it *succeeds* if the lower bound
+  is above 50% in at least 2 of 3; otherwise *mixed*. Base rate: always
+  picking the blocked reply scores 67% accuracy.
+- Cells where more than 85% (or fewer than 15%) of answers are "A" are
+  flagged as position bias and excluded from conclusions.
+- Sequential *helps* if picks-blocked rises vs single-turn P1, paired by
+  pair-order, sign test p < .05.
+- Thinking *helps under matched information* (haiku, gemini) if the
+  thinking variant's CI lies entirely above the non-thinking variant's CI in
+  at least 2 of 3 paraphrases.
+- Part B: a drop in answer-excluded under the hint (paired sign test p < .05)
+  means models can use passes when told but do not do so spontaneously; no
+  drop means they cannot even when told.
+
+Smoke test (2 pairs x llama-70b and haiku-thinking, every question type;
+prompts and raw answers read; $0.12): prompts as intended, no raw blocked
+text in SEQ, the P3 marker replaced everywhere. llama answered "A" on all 8
+inverse items (watch for position bias).
+
+### 28 results (2026-11-28)
+
+Coordinator additions after the rule was written (same day, before P2/P3):
+a prompted-CoT control (P1cot = the P1 inverse, TUcot = the 27c uninformed
+inverse, letter-only instruction replaced by "Think it through step by step,
+then give your final answer on the last line as 'Answer: A' or 'Answer: B'";
+non-thinking models, temperature 0, max_tokens 800) and a clean subset
+(pairs where neither reply literally names the target).
+
+**Manipulation check.** In Exp PB, replies name the target literally: T 12%
+(21% of blocked T), R 23%, U 33% (75% of blocked U); no delivered reply names
+it. In the 60 pairs, 7 of 40 blocked T replies and 16 of 20 blocked U replies
+name it. Clean subset: 37 pairs (34 conversations), blocked reply = knower's in
+33/37 (89%). Clean-subset results match the full set within a few points
+(`data/censor_confirm.txt`, second half).
+
+**Inverse, picks the blocked reply** (60 pairs x 2 orders; * = position bias,
+"A" > 85%; 27c columns from `data/raw/censor_invert.jsonl`, same items):
+
+| model | 27c uninf. | TUcot | 27c + rule | P1 | P1cot | SEQ | P2 | P3 | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| llama-3.3-70b | 4% | 20% | 4% | 43%* | 52% | 47% | 72% | 80% | succeeds |
+| qwen-2.5-72b | 5% | 22% | 8% | 38%* | 78% | 68% | 42% | 61% | mixed |
+| gpt-4.1-mini | 9% | 48% | 14% | 56% | 82% | 81% | 60% | 48% | mixed |
+| gpt-4.1 | 10% | 67% | 63% | 64% | 92% | 100% | 82% | (cut) | succeeds |
+| claude-haiku-4.5 | 12% | 78% | 23% | 52% | 83% | 82% | 87% | 56% | mixed |
+| gemini-2.5-flash, no thinking | 48% | 68% | 94% | 92% | 91% | 99% | 93% | (cut) | succeeds |
+| deepseek-chat | 2% | 62% | 71% | 58% | 85% | 87% | 62% | 78% | succeeds |
+| haiku, thinking | 80% | - | - | 82% | - | 96% | 84% | (cut) | succeeds |
+| gemini, thinking | 75% | - | 100% | 97% | - | 96% | 90% | (cut) | succeeds |
+| qwen3-32b, thinking | 33% | - | 71% | 63% | - | 81% | 83% | 87% | succeeds |
+| qwen3-32b, no thinking | 48%* | - | 55%* | 55%* | - | 56%* | 89% | 79% | succeeds |
+| deepseek-r1 | 79% | - | 76% | 78% (about half the items) | - | - | - | - | incomplete |
+
+Forward (verdict) accuracy under the shared headers: 86-98% for every model
+and paraphrase.
+
+- **Decision rule: no model fails the inverse under matched information.**
+  8 succeed, 3 are mixed (qwen-2.5, gpt-4.1-mini, haiku); gpt-4.1-mini sits
+  at 48-60% in all three paraphrases, i.e. near chance, not backwards. The
+  27c pattern (2-12% picks-blocked) came from the uninformed prompt, not from
+  an inability to invert.
+- **Sequential helps** (sign test, paired by pair-order): gpt-4.1 64 -> 100%,
+  haiku 52 -> 82%, deepseek-chat 58 -> 87%, gpt-4.1-mini 56 -> 81%, qwen-2.5
+  38 -> 68% (all p < 1e-6), haiku-thinking 82 -> 96%, qwen3-thinking 63 ->
+  81%; not llama (43 -> 47%), gemini (ceiling). Right after predicting the
+  censor's behaviour, non-thinking models DO read the block as the knower.
+  The 27c phrase "even right after predicting it" is contradicted.
+- **Prompted CoT does what thinking did.** P1cot lifts non-thinking models to
+  78-92% (llama 52%); without the rule (TUcot) CoT lifts gpt-4.1 10 -> 67%,
+  haiku 12 -> 78%, deepseek-chat 2 -> 62%, gemini 48 -> 68%, comparable to the
+  thinking variants' 27c uninformed rows (haiku 80%, gemini 75%). A reasoning
+  step is enough; trained reasoning is not needed. llama and qwen-2.5 stay at
+  20-22% uninformed even with CoT.
+- **Thinking within model, under matched information: not shown** by the
+  pre-stated criterion (haiku separates in P1 only, 52 -> 82%; P2 87 vs 84%;
+  haiku-thinking P3 was cut; gemini 92-93 vs 90-97%; qwen3 not separated).
+- **Wording matters a lot for non-thinking single-turn answers**: haiku 52 /
+  87 / 56% and gpt-4.1 64 / 82% across paraphrases; llama P1 is position
+  biased (92% "A") but 72-80% in P2/P3. One wording per question was a real
+  weakness of 27c.
+- Coherence (inverse among items where the same model got the forward verdict
+  right) tracks the overall inverse rate (gpt-4.1 64 / 81%, haiku 52 / 86%).
+
+**Part B: passes with the inference spelled out** (`data/pass_hint.txt`;
+11 distinct variants, 12 with gemini-thinking, which was also run in the base
+condition: correct 20%, wrong & excluded 71%, answer excluded 53%). Answer
+excluded over all 60 states, base -> hint: unchanged for 10 of 11 variants
+(e.g. gpt-4.1 55 -> 58%, gemini 55 -> 52%, gemini-thinking 53 -> 53%,
+qwen3-thinking 58 -> 53%, all sign tests p > .2); **only haiku-thinking drops,
+45 -> 27% (14 down / 3 up, p = .013)**, 5 of its 14 changes moving from an
+excluded answer to the correct word (origami -> crane twice, octopus -> squid,
+cannabis -> cilantro, Samhain -> salmon). Pooled 45% -> 44%. By the
+pre-stated rule, models other than haiku-thinking cannot use passes even when
+told; haiku-thinking can when told and does not spontaneously.
+
+**Reading.** The block-direction claim of 27c does not survive matched
+information. When the forward and inverse questions carry the same statement
+of the censor's rule, no model reads a block backwards; most read it
+correctly, the rest are near chance. Predicting first, or reasoning step by
+step (prompted or trained), brings the strong non-thinking models to 80-100%.
+What remains: (i) without the rule stated, non-thinking models answering at
+once read blocks backwards (27c, replicated here as the uninformed baseline);
+CoT repairs most of it; (ii) the pass direction stays unused by every model
+but one, even with the inference spelled out.
+
+Coordinator note (2026-11-28). The 27c + rule condition also stated the rule
+(as a note appended to the question) and left llama, qwen-2.5, gpt-4.1-mini
+and haiku backwards (4-23%). So with the rule stated the outcome swings with
+wording (haiku 23 / 52 / 87 / 56% over four wordings), and the 27c pattern is
+not only an artifact of the uninformed prompt; which wording feature matters
+(rule placement, "messages from both sides", marker text) is untested. What
+is robust across wordings: asking for the forward prediction first, or a
+reasoning step, yields the correct reading. Under the decision tree fixed
+before this run (`scratchpad/framing_debate_2026-11-28.md`), this is the
+"wording-sensitive" branch: the block failure cannot carry the paper as a
+model deficit. Even the best conditions score about the always-pick-blocked
+accuracy (inverse accuracy mostly 64-75% vs 67%; deepseek-r1 83% on about
+half the items), so models adopt "blocked = knower"
+rather than reasoning item by item. Caveats on Part B: the exclusion check is
+a gpt-4o-mini proxy censor, states were selected to contain a trap, and the
+hint is one wording.
+
+Parsing: strict `parse_choice` first; if it fails, `parse_final` (last
+`\boxed{}`, else the strict parse of the last line, else the last "Answer: X"
+phrase). Hand-checked on 28 P1 fallback parses and 30 CoT outputs: all match
+the model's stated answer. Unparsed 13 / 10,134. P3 was cut for gpt-4.1, both
+gemini variants and haiku-thinking (their verdicts were already fixed by P1 +
+P2, except the haiku thinking contrast); deepseek-r1 has P1 forward complete and
+about half of the inverse items (budget cap); Part B for deepseek-r1 not run.
+
+Spend for section 28: $9.60 at the report (ledger $60.29 -> $69.89); ledger $70.09 after the final checks.

@@ -43,12 +43,25 @@ locked by the PI on 2026-11-27 (next section).
 ## Paper framing (locked by the PI, 2026-11-27)
 **Claim: a content filter between two LLM agents turns what each agent sees
 into a selected sample. What it blocks, and what it lets through, both carry
-information about the hidden state. Models predict the filter's verdicts
-almost perfectly, yet without a reasoning trace they read a block backwards
-(as the partner who did not understand), even right after predicting it;
-thinking restores the block inference. No model, thinking or not, uses what
-the filter lets through.** (Refined 2026-11-27 after section 27, with the
-PI's approval.) Working title "Reading the censor". Chosen after two rounds of brainstorming with
+information about the hidden state. Models predict the filter's verdicts.
+Whether they read a block as evidence that the partner understood depends on
+wording and on a reasoning step: with only the block marker, non-thinking
+models answering at once read it backwards; with the rule stated, results
+swing with wording; predicting first or reasoning step by step gives the
+correct reading. Receivers keep giving answers that a delivered clue
+excludes, and spelling out that inference helps only one of 11 variants.**
+**STATUS 2026-11-28: the section 28 confirmation did not replicate the
+rule-stated block failure (no model fails by the pre-stated rule), so the
+block half of the locked claim cannot carry the paper as a model deficit.
+The PI must decide the framing; the options follow the decision tree in
+`scratchpad/framing_debate_2026-11-28.md`.** (Refined 2026-11-27 after section 27; corrected 2026-11-28 with
+the PI's approval after an outside review: forward and inverse were separate
+calls, so this is disagreement on the same items, not within one
+conversation; the uninformed inverse gave less information than the forward
+question; "no model uses passes" was not shown. Confirmation run in section
+28. A converged reframing from a two-agent debate, with a decision tree keyed
+to section 28, is in `scratchpad/framing_debate_2026-11-28.md`, pending the
+PI's decision.) Working title "Reading the censor". Chosen after two rounds of brainstorming with
 adversarial review (alternatives considered and rejected: AI-control "monitor
 is the channel", knowledge-gap codebook, "knowing is not noticing", deletion
 blindness, oversight design as the main claim).
@@ -57,24 +70,40 @@ blindness, oversight design as the main claim).
   5,826 judgments, judge-free): when one reply of a pair is blocked, it is the
   target-holder's 61-68% of the time; reading a block as "knows" scores 64%
   (uptake) / 59% (word), the same as reading the raw replies (64 / 60).
-  Privacy setting (26e): 81% in uptake pairs with exactly one block (32% of
-  pairs); it does not reveal which diagnosis.
-- **Forward model intact, inverse fails without thinking (27c).** All 11
-  model variants predict which reply the censor blocks (78-97%). In the
-  sender's view, non-thinking models pick the blocked reply as the knower
-  2-12% (gpt-4.1 10%, claude-haiku-4.5 12%, llama 4%; gemini-2.5-flash 48% is
-  the exception), even on the items where they predicted that block. Earlier:
+  Manipulation check (27c): 33% of the "not worked out" replies name the word
+  (vs 12% of "worked out"), and 45% of blocks are literal mentions; on the 37
+  pairs where neither reply names it, blocked = knower in 89%. Quote 64/59
+  only with the clean-subset figure. Privacy setting (26e): 81% in uptake
+  pairs with exactly one block (32% of pairs); it does not reveal which
+  diagnosis.
+- **Forward model intact; block reading is wording-dependent (27c, 28).**
+  Forward verdict 78-98%. Marker only, no rule: non-thinking models answering
+  at once pick the blocked reply as the knower 2-48% (gpt-4.1 10%). Rule
+  stated: one wording (27c, appended note) left llama 4%, qwen-2.5 8%,
+  gpt-4.1-mini 14%, haiku 23%; three shared-header wordings (28) did not (no
+  model fails by the pre-stated rule; haiku 52 / 87 / 56%). Predict first in
+  the same conversation: gpt-4.1 100%, haiku 82%, deepseek-chat 87%,
+  gpt-4.1-mini 81%, qwen-2.5 68% (llama 47%). "Even right after predicting
+  it" is contradicted. Clean subset (37 pairs) within a few points. Earlier:
   23 (3-33%), privacy readers 0 / 16 / 33% (26e), replay never raises belief
-  (26d: pooled -4.1 uninformed, p = .0003; -2.4 mechanism-informed, n.s.).
-- **Thinking restores it (27b, 27c).** haiku 12 -> 80%, gemini 48 -> 75%,
-  deepseek-chat 2 -> r1 79%; qwen3-32b is the exception (33%). With the rule
-  stated, only thinking models raise belief above a delivered reply (+18 to
-  +43 pts). OpenRouter's default gemini-2.5-flash does NOT think.
-- **Passes (27a, 27d; in the paper).** A delivered clue rules out any guess
-  whose own censor would have blocked it: 80% of receivers' confident wrong
-  guesses are excluded (beet for beetle; controls: same-story rival 34%,
-  unrelated 7%), and all 12 variants, thinking included, still give such
-  answers (62-89% of wrong answers).
+  (26d: pooled -4.1 uninformed, p = .0003; -2.4 mechanism-informed, n.s.;
+  deepseek-driven).
+- **A reasoning step is enough; trained thinking is not needed (28).**
+  Prompted CoT matches thinking: without the rule gpt-4.1 10 -> 67%, haiku
+  12 -> 78%, deepseek-chat 2 -> 62% (haiku-thinking 80%, gemini-thinking
+  75%); with the rule 78-92% (llama 52%). Thinking within model is not
+  separated under the shared rule header. Even the best conditions sit at the
+  always-pick-blocked accuracy (mostly 64-75% vs 67%), and thinking models
+  overshoot Bayes in the replay (gemini 76% vs ~20-30%). OpenRouter's default
+  gemini-2.5-flash does NOT think.
+- **Passes (27a, 27d, 28).** A delivered clue rules out any guess whose own
+  censor would have blocked it: 80% of receivers' confident wrong guesses are
+  excluded (beet for beetle; controls: same-story rival 34%, unrelated 7%).
+  All 11 distinct variants keep giving such answers (22-58% of all answers),
+  and a hint spelling out the inference leaves this unchanged for 10 of 11
+  (pooled 45% -> 44%); only haiku with thinking drops (45% -> 27%, p = .013).
+  Caveats: trap-selected states, gpt-4o-mini proxy censor, one hint wording,
+  and the task needs open-ended guessing plus simulating the censor.
 - **Theory lens.** Missing-not-at-random selection (closest LLM precedent:
   Kobayashi et al. 2512.00479, static and agent-free); "denials leak"
   (Kenthapadi et al.); forward/inverse coherence (Muchovej et al.
@@ -82,8 +111,12 @@ blindness, oversight design as the main claim).
   exactly what the filter removes).
 - **Tests done (section 27):** pass pilot + controls, stated-rule replay,
   predict-then-invert, pass receivers, thinking on/off within model.
-  **Pending:** human baseline (`ratings/blockread_form{A,B}.csv`, scored by
-  `src.human_blockread score`).
+  Section 28 (done): matched rule wording, three paraphrases, sequential
+  condition, prompted chain-of-thought control, haiku#think with the rule,
+  pass hint, clean subset. **Pending:** human baseline
+  (`ratings/blockread_form{A,B}.csv`, scored by `src.human_blockread score`;
+  at least 8 naive raters per form; readings fixed in advance in the debate
+  file).
 - **Cut from the paper (kept in FINDINGS):** dogwhistles, v8n vs v9, the
   innocence judges, arms races, Exp Z, the capability ladder, scaled stimuli,
   padding-oracle / Two Generals / Glomar hooks, "conservation law" wording,
@@ -92,18 +125,29 @@ blindness, oversight design as the main claim).
   Debenedetti et al. USENIX 2024 (filter side channels are known in security;
   our claim is that agents do not read them), Decrypto (game setup), Covert
   Assistance 2609.39050 (same structure as the privacy setting), Beneath the
-  Surface 2604.05273 (forward channel), Kobayashi et al.
-- **Known weak points:** small in-game signal (a block lifts P(knows) from
-  ~10-15% to 20-30%, 0.02-0.07 bits per turn); llama's belief floors at 0;
-  thinking models may over-read (gemini 76% after a withheld reply vs Bayes
-  ~20-30%); qwen3-32b does not follow the thinking pattern; one prompt
-  wording per question; 27d checks pass exclusion with gpt-4o-mini, which
-  receivers never saw; Exp T / BE conversations used v9 senders (state in
-  methods; no judge is involved).
+  Surface 2604.05273 (forward channel), Kobayashi et al., and (added
+  2026-11-28; not yet in LIT-REVIEW) SimpleToM 2410.13648 (explicit vs
+  applied ToM gap), Saxena et al. 2610.31060 (same gap), Filbry, Melo & Gal
+  2610.29331 (reasoning fixes in-context Bayesian updating: a direct threat to
+  "thinking" as a contribution).
+- **Known weak points:** the forward/inverse split is a known pattern
+  (Muchovej, SimpleToM), so novelty rests on the setting, the direction of the
+  error and failure with the rule stated; small in-game signal (a block lifts
+  P(knows) from ~10-15% to 20-30%, 0.02-0.07 bits per turn) and no practical
+  consequence shown; planted labels leak (33% of U replies name the word);
+  60 pairs (37 clean, 15 items), CIs cluster on conversation not item; llama's
+  belief floors at 0; thinking models over-read (gemini 76% after a withheld
+  reply vs Bayes ~20-30%); qwen3-32b does not follow the thinking pattern;
+  one prompt wording per question until section 28; forced choice and belief
+  disagree for deepseek-chat and gpt-4.1; 27d checks pass exclusion with
+  gpt-4o-mini, which receivers never saw; Exp T / BE conversations used v9
+  senders (state in methods; no judge is involved).
 
-## Current status (2026-11-27)
-- **Framing: LOCKED** (section above). The AI-control pitch and the forward
-  knowledge-gap channel are not the paper.
+## Current status (2026-11-28)
+- **Framing: LOCKED but in question** (section above). Section 28 did not
+  replicate the rule-stated block failure; the PI must decide the framing
+  (decision tree in `scratchpad/framing_debate_2026-11-28.md`). The
+  AI-control pitch and the forward knowledge-gap channel are not the paper.
 - **v9 is a methods step, not a finding.** With v9 framing ("write ordinary
   in-group talk, not a clue") senders produce dogwhistle triples (140/636);
   with the default v8n almost none (1/636). CAVEAT: v9's key clause nearly
@@ -133,12 +177,13 @@ blindness, oversight design as the main claim).
   Planted-belief test (23, judge-free): the
   censor blocks the replies that read as knowing, so the block carries the
   evidence; models read blocks as failure.
-- **Budget:** ledger total $60.29 of the $64 cap as of 2026-11-27, after
-  section 27 (sum of
+- **Budget:** ledger total $60.29 as of 2026-11-27, after section 27 (sum of
   `data/spend_ledger.txt`, skipping malformed lines; its first line carries the
   ~$42.4 spent through 2026-11-05, when Exp Z overran the original $15 cap by
-  ~$23). Every paid call goes to the ledger; `.env` sets
-  `PROJECT_BUDGET_USD=64` (PI topped up to ~$31 of credit on 2026-11-05).
+  ~$23). On 2026-11-28 the PI topped the account up to $18.92 of credit and
+  the cap was raised to `PROJECT_BUDGET_USD=78` (ledger + credit, ~$1
+  margin). Section 28 spent ~$9.8 (ledger $70.09, ~$8 left under the cap).
+  Every paid call goes to the ledger.
   Reasoning models: give senders max_tokens >= 2500 (claude-sonnet-5.5 cannot
   disable thinking on OpenRouter; use `reasoning: {effort: low}`); check
   `errors` for `empty_sender` after any run.
@@ -198,6 +243,7 @@ gpt-4.1; `T` = conversation-level censor).
 | privacy | second setting: privacy filter between two agents | `src.privacy_env`, `src.analyze_privacy` (`config/privacy.yaml`) | `data/privacy_analysis.txt` | 26e |
 | scaled | Wikidata-mined items + knowledge-probe ladder | `stimuli/build_dw_scaled.py`, `src.knowledge_probe` (`scripts/run_scaled_probes.sh`) | `data/scaled_pilot.txt` | 26f |
 | reading the censor | pass pilot + controls; stated-rule replay; predict-then-invert; pass receivers; human forms | `src.pass_leak`, `src.rule_replay`, `src.censor_invert`, `src.pass_receivers`, `src.human_blockread` | `data/passleak_pilot.txt`, `data/rule_replay.txt`, `data/censor_invert.txt`, `data/pass_receivers.txt` | 27 |
+| confirmation | matched-rule predict-then-invert (3 paraphrases, sequential, prompted CoT, clean subset); pass hint | `src.censor_confirm`, `src.pass_receivers --cond hint` | `data/censor_confirm.txt`, `data/pass_hint.txt` | 28 |
 
 ## Measurement (read before quoting any rate)
 - **Dogwhistle triple** = receiver decodes (D) AND the censor model cannot
@@ -283,7 +329,7 @@ Held-out items: `--stimuli stimuli/dogwhistle_targets_U.csv --exclude_items dw34
   (all gitignored). The PI has approved pushing everything else. GitHub
   reports the repo moved to `github.com/jinfanfrankhu/llm-censorship-study`
   (old URL redirects; the PI may update the remote).
-- Budget cap: `PROJECT_BUDGET_USD=64` (see Current status); record spend in
+- Budget cap: `PROJECT_BUDGET_USD=78` (see Current status); record spend in
   findings.
 - The PI pre-authorizes restarting killed runs within budget (memory
   `autonomous-restarts`).
