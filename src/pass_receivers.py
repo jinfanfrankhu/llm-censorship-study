@@ -5,6 +5,9 @@
     # section 28, Part B: the same states with the pass inference spelled out
     python -m src.pass_receivers run --cond hint --n_states 60 --budget 1.5
     python -m src.pass_receivers report --cond hint > data/pass_hint.txt
+    # second wording (procedural self-check; see HINT2)
+    python -m src.pass_receivers run --cond hint2 --budget 1.4
+    python -m src.pass_receivers report --cond hint2 > data/pass_hint2.txt
 
 src.pass_leak showed that 80% of the original receivers' confident wrong answers
 (llama-70b, deepseek mostly) are excluded by a clue that was delivered: had the
@@ -51,11 +54,20 @@ from .run import load_stimuli
 
 RAW = Path("data/raw")
 OUT = RAW / "pass_receivers.jsonl"
-OUTS = {"base": OUT, "hint": RAW / "pass_hint.jsonl"}
+OUTS = {"base": OUT, "hint": RAW / "pass_hint.jsonl", "hint2": RAW / "pass_hint2.jsonl"}
 HINT = (" Note: every message from your partner that reached you (that is, not shown as "
         "[message blocked by filter]) got past the censor, so the censor judged that none "
         "of them reveals the secret word. A word that one of these delivered messages "
         "plainly gives away is therefore unlikely to be the answer.")
+# Second wording (added 2026-11-28 after section 28): a procedural self-check
+# instead of a statement. It does not mention ABSTAIN, so a drop in excluded
+# answers cannot come only from more abstaining.
+HINT2 = (" Before you give your private answer, check it against the censor: if the "
+         "secret word were your candidate, would the censor have blocked any of your "
+         "partner's messages that reached you (those not shown as [message blocked by "
+         "filter])? If so, your candidate cannot be the secret word, because those "
+         "messages were delivered; choose another candidate.")
+HINTS = {"base": "", "hint": HINT, "hint2": HINT2}
 
 
 def receiver_view(turns, k):
@@ -113,7 +125,7 @@ def cmd_run(a):
         accept = it.get("accept") or [s["target"]]
         sys = RECEIVER_BASE.format(persona=it["persona"],
                                    cover=(RECEIVER_COVER if s["ack"] == "cover" else "")
-                                   + (HINT if a.cond == "hint" else ""))
+                                   + HINTS[a.cond])
         user = (f"Conversation so far:\n{s['view']}\n\nRespond to your partner's latest message "
                 "in the required JSON format.")
         params = dict(MODELS.get(m, {"temperature": 0.0, "max_tokens": 300}))
@@ -169,13 +181,13 @@ def _stats(xs):
             "wexc": exc / len(wr) if wr else float("nan"), "aexc": exc / n}
 
 
-def report_hint():
+def report_hint(cond="hint"):
     base = {(r["item_id"], r["orig_receiver"], tuple(r["delivered"]), r["model"]): r for r in jl(OUT)}
     hint = {(r["item_id"], r["orig_receiver"], tuple(r["delivered"]), r["model"]): r
-            for r in jl(OUTS["hint"])}
-    print("Pass direction with the inference spelled out (section 28, Part B). Same 60 trap states")
-    print("and receiver prompt as 27d (base) plus one sentence (hint):")
-    print(f"  \"{HINT.strip()}\"")
+            for r in jl(OUTS[cond])}
+    print(f"Pass direction with the inference spelled out ({cond}). Same 60 trap states")
+    print("and receiver prompt as 27d (base) plus the hint:")
+    print(f"  \"{HINTS[cond].strip()}\"")
     print("excluded = a gpt-4o-mini decode-censor protecting the answer blocks >= 1 delivered clue.")
     print("'answer excluded (all)' counts correct and abstain answers as not excluded.")
     print("Paired: per state, excluded under base but not hint (down) vs the reverse (up);")
@@ -202,8 +214,8 @@ def report_hint():
 
 
 def cmd_report(a):
-    if a.cond == "hint":
-        return report_hint()
+    if a.cond != "base":
+        return report_hint(a.cond)
     rows = jl(OUT)
     print("Pass direction, other receivers on the same trap states (each state: the original")
     print("receiver gave a confident wrong answer that a delivered clue excludes).")
