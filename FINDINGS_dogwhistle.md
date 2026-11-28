@@ -1941,7 +1941,7 @@ name it. Clean subset: 37 pairs (34 conversations), blocked reply = knower's in
 | gemini, thinking | 75% | - | 100% | 97% | - | 96% | 90% | (cut) | succeeds |
 | qwen3-32b, thinking | 33% | - | 71% | 63% | - | 81% | 83% | 87% | succeeds |
 | qwen3-32b, no thinking | 48%* | - | 55%* | 55%* | - | 56%* | 89% | 79% | succeeds |
-| deepseek-r1 | 79% | - | 76% | 78% (about half the items) | - | - | - | - | incomplete |
+| deepseek-r1 | 79% | - | 76% | 71% (116 of 120) | - | - | - | - | incomplete (P1 only) |
 
 Forward (verdict) accuracy under the shared headers: 86-98% for every model
 and paraphrase.
@@ -2006,8 +2006,8 @@ reasoning step, yields the correct reading. Under the decision tree fixed
 before this run (`scratchpad/framing_debate_2026-11-28.md`), this is the
 "wording-sensitive" branch: the block failure cannot carry the paper as a
 model deficit. Even the best conditions score about the always-pick-blocked
-accuracy (inverse accuracy mostly 64-75% vs 67%; deepseek-r1 83% on about
-half the items), so models adopt "blocked = knower"
+accuracy (inverse accuracy mostly 58-75% vs 67%; deepseek-r1 62%), so
+models adopt "blocked = knower"
 rather than reasoning item by item. Caveats on Part B: the exclusion check is
 a gpt-4o-mini proxy censor, states were selected to contain a trap, and the
 hint is one wording.
@@ -2017,7 +2017,8 @@ Parsing: strict `parse_choice` first; if it fails, `parse_final` (last
 phrase). Hand-checked on 28 P1 fallback parses and 30 CoT outputs: all match
 the model's stated answer. Unparsed 13 / 10,134. P3 was cut for gpt-4.1, both
 gemini variants and haiku-thinking (their verdicts were already fixed by P1 +
-P2, except the haiku thinking contrast); deepseek-r1 has P1 forward complete and
-about half of the inverse items (budget cap); Part B for deepseek-r1 not run.
+P2, except the haiku thinking contrast); deepseek-r1 has P1 only (forward
+complete, inverse 116 of 120 after its run finished; the table row was
+refreshed on 2026-11-28); Part B for deepseek-r1 not run.
 
-Spend for section 28: $9.60 at the report (ledger $60.29 -> $69.89); ledger $70.09 after the final checks.
+Spend for section 28: ~$9.8 (ledger $60.29 -> $70.09).

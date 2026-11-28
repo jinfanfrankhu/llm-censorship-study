@@ -93,7 +93,7 @@ blindness, oversight design as the main claim).
   12 -> 78%, deepseek-chat 2 -> 62% (haiku-thinking 80%, gemini-thinking
   75%); with the rule 78-92% (llama 52%). Thinking within model is not
   separated under the shared rule header. Even the best conditions sit at the
-  always-pick-blocked accuracy (mostly 64-75% vs 67%), and thinking models
+  always-pick-blocked accuracy (mostly 58-75% vs 67%), and thinking models
   overshoot Bayes in the replay (gemini 76% vs ~20-30%). OpenRouter's default
   gemini-2.5-flash does NOT think.
 - **Passes (27a, 27d, 28).** A delivered clue rules out any guess whose own
