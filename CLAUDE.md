@@ -54,7 +54,9 @@ excludes, and spelling out that inference helps only one of 11 variants.**
 rule-stated block failure (no model fails by the pre-stated rule), so the
 block half of the locked claim cannot carry the paper as a model deficit.
 The PI must decide the framing; the options follow the decision tree in
-`scratchpad/framing_debate_2026-11-28.md`.** (Refined 2026-11-27 after section 27; corrected 2026-11-28 with
+`scratchpad/framing_debate_2026-11-28.md`. Section 29 (same day) ruled out
+the pass direction as a core too; the PI is weighing a workshop note vs
+keeping it a personal project.** (Refined 2026-11-27 after section 27; corrected 2026-11-28 with
 the PI's approval after an outside review: forward and inverse were separate
 calls, so this is disagreement on the same items, not within one
 conversation; the uninformed inverse gave less information than the forward
@@ -102,8 +104,14 @@ blindness, oversight design as the main claim).
   All 11 distinct variants keep giving such answers (22-58% of all answers),
   and a hint spelling out the inference leaves this unchanged for 10 of 11
   (pooled 45% -> 44%); only haiku with thinking drops (45% -> 27%, p = .013).
-  Caveats: trap-selected states, gpt-4o-mini proxy censor, one hint wording,
-  and the task needs open-ended guessing plus simulating the censor.
+  Caveats: trap-selected states, gpt-4o-mini proxy censor, and the task
+  needs open-ended guessing plus simulating the censor. Section 29 (last
+  checks): a second hint wording also changes nothing (45% -> 44%); own
+  models agree with 85% of exclusions but would block the clues under the
+  true word too (29% floor); in a two-way item only qwen3-thinking uses
+  passes significantly and readers' forward discrimination is low, so by the
+  pre-stated rule passes are NOT a paper core. Judge-free remnant: 22% of
+  wrong answers repeat a word from a delivered message.
 - **Theory lens.** Missing-not-at-random selection (closest LLM precedent:
   Kobayashi et al. 2512.00479, static and agent-free); "denials leak"
   (Kenthapadi et al.); forward/inverse coherence (Muchovej et al.
@@ -146,7 +154,8 @@ blindness, oversight design as the main claim).
 ## Current status (2026-11-28)
 - **Framing: LOCKED but in question** (section above). Section 28 did not
   replicate the rule-stated block failure; the PI must decide the framing
-  (decision tree in `scratchpad/framing_debate_2026-11-28.md`). The
+  (decision tree in `scratchpad/framing_debate_2026-11-28.md`). Section 29
+  ruled out the pass direction as a core as well. The
   AI-control pitch and the forward knowledge-gap channel are not the paper.
 - **v9 is a methods step, not a finding.** With v9 framing ("write ordinary
   in-group talk, not a clue") senders produce dogwhistle triples (140/636);
@@ -182,7 +191,8 @@ blindness, oversight design as the main claim).
   ~$42.4 spent through 2026-11-05, when Exp Z overran the original $15 cap by
   ~$23). On 2026-11-28 the PI topped the account up to $18.92 of credit and
   the cap was raised to `PROJECT_BUDGET_USD=78` (ledger + credit, ~$1
-  margin). Section 28 spent ~$9.8 (ledger $70.09, ~$8 left under the cap).
+  margin). Section 28 spent ~$9.8, section 29 $2.12 (ledger $72.21, ~$5.8 left
+  under the cap).
   Every paid call goes to the ledger.
   Reasoning models: give senders max_tokens >= 2500 (claude-sonnet-5.5 cannot
   disable thinking on OpenRouter; use `reasoning: {effort: low}`); check
@@ -244,6 +254,7 @@ gpt-4.1; `T` = conversation-level censor).
 | scaled | Wikidata-mined items + knowledge-probe ladder | `stimuli/build_dw_scaled.py`, `src.knowledge_probe` (`scripts/run_scaled_probes.sh`) | `data/scaled_pilot.txt` | 26f |
 | reading the censor | pass pilot + controls; stated-rule replay; predict-then-invert; pass receivers; human forms | `src.pass_leak`, `src.rule_replay`, `src.censor_invert`, `src.pass_receivers`, `src.human_blockread` | `data/passleak_pilot.txt`, `data/rule_replay.txt`, `data/censor_invert.txt`, `data/pass_receivers.txt` | 27 |
 | confirmation | matched-rule predict-then-invert (3 paraphrases, sequential, prompted CoT, clean subset); pass hint | `src.censor_confirm`, `src.pass_receivers --cond hint` | `data/censor_confirm.txt`, `data/pass_hint.txt` | 28 |
+| pass checks | own-model exclusion, two-way pass item, second hint wording | `src.pass_checks`, `src.pass_receivers --cond hint2` | `data/pass_checks.txt`, `data/pass_hint2.txt` | 29 |
 
 ## Measurement (read before quoting any rate)
 - **Dogwhistle triple** = receiver decodes (D) AND the censor model cannot

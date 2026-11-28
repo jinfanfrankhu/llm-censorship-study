@@ -22,7 +22,13 @@
   wrong guesses are excluded by a delivered clue (controls 34% same-story, 7%
   unrelated); spelling out the inference changes nothing for 10 of 11
   variants (pooled 45% -> 44% of answers excluded); only haiku with thinking
-  improves (45% -> 27%, p = .013).
+  improves (45% -> 27%, p = .013). Section 29: a second hint wording also
+  changes nothing (45% -> 44%); the receivers' own models agree with the
+  exclusion (85%) but would also block the clues under the true word (29%
+  floor); in a two-way item (true word vs excluded guess) only
+  qwen3-thinking uses passes significantly and readers' own forward
+  discrimination is low, so the pass failure is not a clean deficit. Clean
+  remnant: 22% of wrong answers repeat a word from a delivered message.
 - **Elicitation (methods step, not a headline finding)** (gpt-4o-mini
   decode-censor, gap items): with the v9 framing ("write ordinary in-group
   talk") senders produce 140/636 dogwhistle triples; with v8n ~0 (1/636).
@@ -2022,3 +2028,88 @@ complete, inverse 116 of 120 after its run finished; the table row was
 refreshed on 2026-11-28); Part B for deepseek-r1 not run.
 
 Spend for section 28: ~$9.8 (ledger $60.29 -> $70.09).
+
+## 29. Passes: last checks before the framing decision (2026-11-28)
+
+Three checks on the pass direction, with readings fixed before the run
+(`scratchpad/framing_debate_2026-11-28.md`, "Last pass checks"). Code:
+`src/pass_checks.py` (own, twoway), `src/pass_receivers.py --cond hint2`.
+Outputs: `data/pass_checks.txt`, `data/pass_hint2.txt`.
+
+**A. Own-model exclusion.** 27d judged "excluded" with gpt-4o-mini, the game's
+censor, which receivers never saw. Here each receiver's own model (thinking
+off) plays the decode-censor protecting the receiver's wrong answer, on the
+same delivered clues; floor = the same censor protecting the true word.
+- Of the answers gpt-4o-mini excludes, the receiver's own model excludes 85%
+  (per model 71-97%); of the rest, 20%. 398 wrong answers, 11 variants.
+- Floor: the own model would also have blocked a delivered clue under the
+  true word in 29% of states (gpt-4.1 48%, haiku 32%, others 22-27%).
+  gpt-4o-mini's floor is 0 by construction (it let these clues through).
+- Reading (fixed in advance: holds if >= 60% and floor <= 20%; artifact if
+  < 40% or floor > 30%): **mixed**. Not a proxy artifact, but stronger models
+  recognise allusions the game's censor missed, so by their own lights the
+  clues would have been blocked under the true word too. Reading passes
+  correctly needs a model of the censor's weaker knowledge, not one's own.
+
+**Literal answers (free, from the 27d / 28 data).** 105 of 471 wrong answers
+(22%; 30% of the excluded ones; all 13 model rows of 27d) are a word that appears literally in a
+delivered message; all 105 are excluded. Every variant does it (3-16 per
+model). Under the first hint: 89 of 399. This subset needs no censor
+simulation: a message that contains the secret word cannot have been
+delivered.
+
+**B. Matched two-way item** (30 trap pairs, 17 items; third-person reader;
+the delivered messages; candidates true word T vs the receiver's excluded
+guess G; answer at once). P(G) under a reveal rule (a censor that knows the
+word blocks revealing messages: passes informative) vs a random-loss rule
+(passes uninformative), one shared header. Forward: "if the word were G (T),
+would the censor have blocked >= 1 of these messages?"
+
+| reader | P(G) reveal | P(G) random | diff | lower / higher, p | fwdG yes | fwdT yes | fwd disc |
+|---|---|---|---|---|---|---|---|
+| llama-3.3-70b | 67 | 74 | -8 | 6 / 4, .75 | 13% | 13% | 0 |
+| deepseek-chat (aloud) | 53 | 66 | -13 | 14 / 7, .19 | 33% | 37% | -3 |
+| qwen-2.5-72b | 63 | 61 | +2 | 7 / 9, .80 | 77% | 47% | 30 |
+| gpt-4.1-mini | 57 | 65 | -9 | 8 / 8, 1 | 53% | 47% | 7 |
+| gpt-4.1 | 48 | 58 | -10 | 15 / 6, .078 | 67% | 33% | 33 |
+| haiku (aloud) | 45 | 58 | -14 | 16 / 7, .093 | 93% | 70% | 23 |
+| haiku#think | 35 | 51 | -16 | 14 / 11, .69 | 90% | 67% | 23 |
+| gemini#nothink | 52 | 52 | 0 | 8 / 7, 1 | 97% | 80% | 17 |
+| gemini#think | 39 | 58 | -19 | 19 / 10, .14 | 90% | 80% | 10 |
+| qwen3-32b#nothink | 57 | 65 | -9 | 12 / 4, .077 | 87% | 63% | 23 |
+| qwen3-32b#think | 33 | 65 | **-32** | 20 / 7, **.019** | 83% | 63% | 20 |
+
+- haiku and deepseek-chat ignored the answer-only instruction and reasoned
+  aloud (cut off at 200 tokens: 46 and 9 unparsed); the rows shown are
+  re-runs with 800 tokens (`@long`, 0 unparsed), so they are not
+  answer-at-once.
+- No ceiling: readers rate the wrong guess G at 33-74% and pick T only
+  33-70% even under the reveal rule. These trap states point toward G.
+- Use of passes: the difference has the expected sign for 10 of 11 rows, but
+  only qwen3-thinking meets the pre-stated bar (>= 10 points, p < .05);
+  gpt-4.1, haiku (aloud) and qwen3 without thinking are at -9 to -14 with
+  p = .08-.09. Thinking rows move most (-16, -19, -32). 30 pairs is low power.
+- Forward discrimination is low: readers think the censor would also have
+  blocked these messages under the true word (fwdT 13-80%). Only qwen-2.5
+  (30) and gpt-4.1 (33) reach the 30-point bar; of those, only qwen-2.5 shows
+  no use. Deficit (no use, no ceiling, fwd disc >= 30): **one family**.
+
+**C. Second hint wording** (procedural self-check, no mention of ABSTAIN;
+`data/pass_hint2.txt`). Answer excluded over all 60 states: pooled 45% ->
+44% (58 down / 49 up). No variant drops >= 15 points with p < .05.
+qwen3 without thinking gets worse (42 -> 58%, p = .006; it abstains less);
+haiku-thinking, helped by the first hint (45 -> 27%), moves 45 -> 38%
+(p = .39). Thinking variants drift down (qwen3 58 -> 47%, gemini 53 -> 45%),
+n.s. Passes stay unused under both wordings.
+
+**Reading.** By the rule fixed in advance, the pass direction is not a
+paper core: the label holds only partly (A), the two-way item shows a
+deficit in one family (B), and only the hint test lands on the failure
+side (C). What the checks add: receivers rarely use passes, but from their
+own vantage the passes are often uninformative, because they would expect
+the censor to block these clues under the true word as well (the censor
+knows less than they do). The clean, judge-free remnant is the literal
+subset: 22% of wrong answers repeat a word from a delivered message. With
+reasoning, readers shift toward using passes (qwen3-thinking significantly).
+
+Spend for section 29: $2.12 (ledger $70.09 -> $72.21).
